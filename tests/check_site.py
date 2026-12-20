@@ -64,3 +64,14 @@ require('request.headers.has("Range")' in worker, "service worker excludes parti
 require("url.origin !== self.location.origin" in worker, "service worker never intercepts cross-origin requests")
 require("BROADCAST-STATUS INDICATOR" in offline.upper() and "audio" in offline.lower(), "offline page clearly distinguishes cached shell from live broadcast")
 require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 SVG")
+
+
+require('listener-diagnostics.js' in html, "local listener diagnostics module is loaded")
+require('panel.id = "listener-diagnostics"' in (ROOT / "listener-diagnostics.js").read_text(encoding="utf-8"), "listener diagnostics panel has a stable accessible target")
+diagnostics = (ROOT / "listener-diagnostics.js").read_text(encoding="utf-8")
+require('addEventListener("playing"' in diagnostics and 'addEventListener("waiting"' in diagnostics and 'addEventListener("error"' in diagnostics, "listener diagnostics track playback, buffering and errors")
+require('addEventListener("online"' in diagnostics and 'addEventListener("offline"' in diagnostics, "listener diagnostics reflect browser network changes")
+require("These checks run only in this browser" in diagnostics, "listener diagnostics disclose their local-only privacy boundary")
+require("fetch(" not in diagnostics and "XMLHttpRequest" not in diagnostics and "sendBeacon" not in diagnostics, "listener diagnostics never transmit listener activity")
+require("audio.error.code" in diagnostics and "could not decode the audio" in diagnostics, "listener diagnostics distinguish browser audio failure classes")
+require(".listener-diagnostics" in css and ".diagnostics-list" in css, "listener diagnostics have responsive site styling")

@@ -75,3 +75,15 @@ The site uses a responsive dark-and-lime visual system, mobile navigation, keybo
 ## External dependency policy
 
 The website must not load fonts, scripts, stylesheets, images, analytics or player code from third-party origins. Package installation and source collaboration are separate from the public runtime; the deployed site must serve entirely from RF983-controlled infrastructure.
+
+
+## Private listener diagnostics
+
+The public player includes an optional, expandable connection-details panel.
+It reports browser-observed playback state, online/offline status, buffered
+audio readiness, the most recent player event and a plain-language audio
+error category. It does not expose the configured stream URL, collect device
+fingerprints, use analytics, or transmit listener activity. Browser network
+status is only a device-level hint; it is not proof that the public internet
+or RF983 stream is reachable. The panel is local troubleshooting information,
+not a substitute for the independent server-side audio watchdog.
