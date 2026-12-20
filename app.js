@@ -266,4 +266,44 @@
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }
+  // Install support is progressive: browsers without an install prompt keep
+  // the control hidden. iOS users can use the browser's Share > Add to Home
+  // Screen action.
+  const installButton = document.getElementById("install-app");
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installButton.disabled = true;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        message.textContent = "RF983 Radio is being installed on this device.";
+      }
+    } catch {
+      message.textContent = "The browser could not start installation. Use the browser menu to install RF983 Radio.";
+    } finally {
+      installPrompt = null;
+      installButton.hidden = true;
+      installButton.disabled = false;
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    installButton.hidden = true;
+    message.textContent = "RF983 Radio has been installed on this device.";
+  });
+
+  // Cache only the static website shell. Never cache API responses or audio.
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
+        // Progressive enhancement: the website and player still work without it.
+      });
+    });
+  }
 })();
