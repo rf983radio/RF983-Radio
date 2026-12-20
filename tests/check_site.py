@@ -53,6 +53,7 @@ require('id="install-app"' in html and "beforeinstallprompt" in app, "browser in
 require(manifest["name"] == "RF983 Radio" and manifest["display"] == "standalone", "PWA manifest identifies the standalone radio app")
 require(any(item.get("src") == "app-icon.svg" for item in manifest["icons"]), "PWA manifest includes the RF983 app icon")
 require("offline.html" in worker and "caches.open" in worker, "service worker pre-caches the offline shell")
+require("fetch(request)" in worker and "caches.match(request)" in worker, "static assets refresh online and fall back to cache offline")
 require("/api/" in worker and "audio" in worker and "destination" in worker, "service worker explicitly excludes API and audio traffic")
 require("BROADCAST-STATUS INDICATOR" in offline.upper() and "audio" in offline.lower(), "offline page clearly distinguishes cached shell from live broadcast")
 require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 SVG")
