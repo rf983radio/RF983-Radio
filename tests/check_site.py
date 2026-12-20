@@ -8,6 +8,7 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 app = (ROOT / "app.js").read_text(encoding="utf-8")
 config = (ROOT / "config.js").read_text(encoding="utf-8")
 css = (ROOT / "styles.css").read_text(encoding="utf-8")
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 def require(condition, message):
     if not condition:
@@ -77,3 +78,8 @@ require("These checks run only in this browser" in diagnostics, "listener diagno
 require("fetch(" not in diagnostics and "XMLHttpRequest" not in diagnostics and "sendBeacon" not in diagnostics, "listener diagnostics never transmit listener activity")
 require("audio.error.code" in diagnostics and "could not decode the audio" in diagnostics, "listener diagnostics distinguish browser audio failure classes")
 require(".listener-diagnostics" in css and ".diagnostics-list" in css, "listener diagnostics have responsive site styling")
+
+require("https://radio.example.invalid/stream" in readme, "README example uses the canonical public /stream route")
+require("https://radio.example.invalid" in readme, "README example uses the same-origin public API base")
+require("ops/SELF-HOSTED-DEPLOYMENT.md" in readme, "README links to the actual self-hosted deployment guide")
+require("docs/self-hosted-deployment.md" not in readme, "README contains no stale deployment-guide path")
