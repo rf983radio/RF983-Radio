@@ -33,3 +33,19 @@ require('timeZone: "Asia/Kolkata"' in app, "programme and news times use India S
 require("createElement" in app and "textContent" in app, "feed rendering uses safe DOM text insertion")
 
 require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
+
+import json
+
+manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+worker = (ROOT / "sw.js").read_text(encoding="utf-8")
+offline = (ROOT / "offline.html").read_text(encoding="utf-8")
+icon = (ROOT / "app-icon.svg").read_text(encoding="utf-8")
+
+require('rel="manifest" href="manifest.webmanifest"' in html, "installable web app manifest is linked")
+require('id="install-app"' in html and "beforeinstallprompt" in app, "browser install prompt is wired progressively")
+require(manifest["name"] == "RF983 Radio" and manifest["display"] == "standalone", "PWA manifest identifies the standalone radio app")
+require(any(item.get("src") == "app-icon.svg" for item in manifest["icons"]), "PWA manifest includes the RF983 app icon")
+require("offline.html" in worker and "caches.open" in worker, "service worker pre-caches the offline shell")
+require("/api/" in worker and "audio" in worker and "destination" in worker, "service worker explicitly excludes API and audio traffic")
+require("LIVE" not in offline.upper() and "audio" in offline.lower(), "offline page does not claim the radio is live")
+require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 SVG")
