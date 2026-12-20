@@ -33,7 +33,7 @@ The example hostnames are placeholders, not working RF983 endpoints. Never put I
 
 - One audio element and one configured stream URL.
 - User-initiated playback; no autoplay.
-- Live/off-air state and current item title from the public `/api/live` allowlist.
+- ON AIR is shown only when local playout is active and the independent listener watchdog confirms fresh decoded audio; otherwise the site explicitly shows STREAM UNVERIFIED.
 - Status polling uses no-store requests, a five-second request timeout and bounded polling interval.
 - Audio buffering, pause, playback and stream errors are announced through an accessible live region.
 - If a listener connection drops after Play, the player retries with capped exponential backoff, waits while the device is offline, and retries promptly when it comes back online.

@@ -97,8 +97,9 @@
         throw new Error("invalid status response");
       }
 
-      const live = data.status === "playing" && data.stale !== true;
-      if (live) {
+      const playoutActive = data.status === "playing" && data.stale !== true;
+      const listenerVerified = data.listener_verified === true && data.listener_status === "healthy";
+      if (playoutActive && listenerVerified) {
         setStationState("ON AIR", true);
         if (typeof data.title === "string" && data.title.trim()) {
           title.textContent = data.title.trim().slice(0, 200);
@@ -106,8 +107,14 @@
             data.kind === "music" ? "Music" : "Now playing on RF983 Radio";
         } else {
           title.textContent = "RF983 Radio is on air.";
-          detail.textContent = "The station is reporting active playout.";
+          detail.textContent = "The public listener watchdog has confirmed decoded audio.";
         }
+      } else if (playoutActive) {
+        setStationState("STREAM UNVERIFIED");
+        title.textContent = typeof data.title === "string" && data.title.trim()
+          ? data.title.trim().slice(0, 200) : "Local playout is active.";
+        detail.textContent = "The broadcast engine is playing, but independent public-listener audio verification is " +
+          (typeof data.listener_status === "string" ? data.listener_status : "unknown") + ".";
       } else {
         setStationState("CURRENTLY OFF AIR");
         title.textContent = "RF983 Radio is preparing its next sound.";
