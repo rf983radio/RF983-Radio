@@ -19,6 +19,8 @@ The controller calls load() only when reconnecting the existing audio element. I
 
 The website still requires a real public listener URL in config.js. Use the public Icecast listener mount, not the private source URL. Keep the API base URL and stream URL HTTPS in production. The Broadcast Engine exact-origin CORS allowlist must contain the deployed website origin for browser status and schedule requests.
 
+The site displays ON AIR only when GET /api/live reports both fresh local playout and listener_verified=true with listener_status=healthy. If the engine is playing but the independent listener watchdog is missing, stale or unhealthy, the site displays STREAM UNVERIFIED rather than claiming listeners can hear the station.
+
 ## Validation
 
 Run:

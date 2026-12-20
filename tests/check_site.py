@@ -37,3 +37,6 @@ require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compa
 require('playerController.onError()' in app and 'playerController.onStalled()' in app, "player routes stream failures into the recovery controller")
 require('addEventListener("offline"' in app and 'addEventListener("online"' in app, "player responds to network connectivity changes")
 require('player-controller.js' in html, "tested reconnection controller is loaded by the public page")
+
+require('data.listener_verified === true' in app and 'data.listener_status === "healthy"' in app, "ON AIR requires fresh independent listener verification")
+require('STREAM UNVERIFIED' in app, "local playout without listener proof is not presented as ON AIR")
