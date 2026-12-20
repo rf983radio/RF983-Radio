@@ -1,0 +1,35 @@
+# RF983 RADIO listener reconnection
+
+## Behaviour
+
+The public website keeps one HTML audio element and one configured public listener URL. Playback remains user initiated; the website does not autoplay.
+
+After a listener presses Play:
+- Buffering reports a waiting state and starts a bounded stalled-data timer.
+- Stalled and error events request a reconnect.
+- Reconnect attempts use capped exponential backoff (2, 4, 8, 16, 30, 30 seconds by default).
+- When the browser reports that the device is offline, retries pause. An online event triggers an immediate reconnect attempt.
+- A successful playing event resets the retry counter.
+- Manual pause cancels retries. After six unsuccessful attempts, automatic retries pause until the listener presses Play again.
+- A browser NotAllowedError stops automatic retries because browsers may require a new user gesture.
+
+The controller calls load() only when reconnecting the existing audio element. It never creates a second player or changes the mount URL.
+
+## Configuration and deployment
+
+The website still requires a real public listener URL in config.js. Use the public Icecast listener mount, not the private source URL. Keep the API base URL and stream URL HTTPS in production. The Broadcast Engine exact-origin CORS allowlist must contain the deployed website origin for browser status and schedule requests.
+
+## Validation
+
+Run:
+
+    node --check app.js
+    node --check player-controller.js
+    node --test tests/player-controller.test.cjs
+    python tests/check_site.py
+
+The Node tests exercise retry timing, retry exhaustion, manual pause, offline/online recovery, browser autoplay-policy rejection and successful recovery. They do not replace testing in real browsers against a deployed Icecast listener.
+
+## Limits
+
+The browser can only reconnect to an available public listener. It cannot restart the Broadcast Engine, Icecast, or a cloud VM. A healthy player retry loop does not prove the station is broadcasting, and no live endpoint is configured in this repository yet.

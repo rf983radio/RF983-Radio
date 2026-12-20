@@ -36,7 +36,12 @@ The example hostnames are placeholders, not working RF983 endpoints. Never put I
 - Live/off-air state and current item title from the public `/api/live` allowlist.
 - Status polling uses no-store requests, a five-second request timeout and bounded polling interval.
 - Audio buffering, pause, playback and stream errors are announced through an accessible live region.
+- If a listener connection drops after Play, the player retries with capped exponential backoff, waits while the device is offline, and retries promptly when it comes back online.
+- Manual pause cancels pending retries; repeated failures stop automatic retries until the listener presses Play again.
+- The player never creates a second audio element, changes the configured mount, or starts playback without a user action.
 - If the API is unavailable, the player distinguishes status-service failure from audio playback state.
+
+The reconnection controller is dependency-free and tested with Node's built-in test runner. See the Listener Reconnection guide in docs/listener-reconnection.md.
 
 ## Public schedule and Malayalam news
 
