@@ -29,8 +29,9 @@ window.RF983_CONFIG = Object.freeze({
 
 The example hostnames are placeholders, not working RF983 endpoints. Never put Icecast source credentials, operator tokens, or other secrets in `config.js`, `app.js`, or any public website file. The browser must use the public listener mount, never the private Icecast source URL.
 
-## Public player behavior
+## Installable website and offline shell
 
+The public site includes a progressive web app manifest and an optional browser install prompt. On supported browsers, use the Install app control when it appears; on iOS, use the browser Share menu and choose Add to Home Screen. A service worker keeps the static website shell available after a successful first visit. It never caches `/api/` responses or audio requests. Offline mode is only the website shell: live audio, live status, schedule and news still require a working internet connection and deployed endpoints. The service worker requires HTTPS (or localhost) and does not activate when opening the HTML directly as a file.\n\n## Public player behavior\n
 - One audio element and one configured stream URL.
 - User-initiated playback; no autoplay.
 - Live/off-air state and current item title from the public `/api/live` allowlist.
