@@ -52,15 +52,15 @@ self.addEventListener("fetch", event => {
   }
 
   if (!STATIC_EXTENSIONS.test(url.pathname)) return;
+  // Network-first keeps the installed shell current after deployments;
+  // the last known-good static asset remains available when the device is offline.
   event.respondWith(
-    caches.match(request).then(async cached => {
-      if (cached) return cached;
-      const response = await fetch(request);
+    fetch(request).then(async response => {
       if (response.ok && response.type === "basic") {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
       return response;
-    })
+    }).catch(async () => (await caches.match(request)) || Response.error())
   );
 });
