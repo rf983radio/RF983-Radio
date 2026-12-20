@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free contract checks for the RF983 public website."""
 from pathlib import Path
+import re
 ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -15,12 +16,12 @@ def require(condition, message):
 require(html.count("<audio ") == 1, "exactly one public audio element")
 require('id="radio-audio"' in html and 'id="play-button"' in html, "player controls are present")
 require('id="station-state"' in html and 'id="track-detail"' in html, "live metadata targets are present")
-require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="app.js"'), "public config loads before player code")
+require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="player-controller.js"') < html.index('src="app.js"'), "public config and player controller load before app code")
 require(r"\n" not in html, "HTML contains no escaped newline artifacts")
 require('"/api/live"' in app, "website reads only the public live endpoint")
 require('credentials: "omit"' in app and 'cache: "no-store"' in app, "status fetch omits credentials and cache")
 require("AbortController" in app and "controller.abort()" in app, "status fetch has a bounded timeout")
-require("audio.play()" in app and "autoplay" not in html.lower(), "playback is user initiated")
+require("playerController.play()" in app and "autoplay" not in html.lower(), "playback is user initiated")
 require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public endpoints remain unconfigured by default")
 require("RF983_OPERATOR_TOKEN" not in config and "icecast://" not in config, "public config contains no source credentials or operator token")
 require("prefers-reduced-motion" in css, "reduced-motion support remains available")
@@ -33,3 +34,14 @@ require('timeZone: "Asia/Kolkata"' in app, "programme and news times use India S
 require("createElement" in app and "textContent" in app, "feed rendering uses safe DOM text insertion")
 
 require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
+
+require('playerController.onError()' in app and 'playerController.onStalled()' in app, "player routes stream failures into the recovery controller")
+require('addEventListener("offline"' in app and 'addEventListener("online"' in app, "player responds to network connectivity changes")
+require('player-controller.js' in html, "tested reconnection controller is loaded by the public page")
+
+require('data.listener_verified === true' in app and 'data.listener_status === "healthy"' in app, "ON AIR requires fresh independent listener verification")
+require('STREAM UNVERIFIED' in app, "local playout without listener proof is not presented as ON AIR")
+
+require(not re.search(r'<(?:script|link)\b[^>]+(?:src|href)\s*=\s*["\']https?://', html, re.IGNORECASE), "HTML has no remotely hosted script, stylesheet or font dependency")
+require(not re.search(r'@import\s+url\(\s*["\']?https?://|url\(\s*["\']?https?://', css, re.IGNORECASE), "CSS has no remotely hosted imports, fonts or images")
+require("https://" not in app and "http://" not in app and "https://" not in config and "http://" not in config, "API and stream destinations are configuration-only, not hard-coded third-party endpoints")

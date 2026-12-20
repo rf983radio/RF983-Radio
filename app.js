@@ -26,6 +26,22 @@
     onAir.classList.toggle("is-offline", !online);
   }
 
+  const playerController = window.RF983Player.create({
+    audio,
+    onState(state) {
+      if (state === "connecting") playLabel.textContent = "CONNECTING";
+      if (state === "reconnecting") playLabel.textContent = "RECONNECTING";
+      if (state === "buffering") playLabel.textContent = "BUFFERING";
+      if (state === "offline") playLabel.textContent = "WAITING FOR NETWORK";
+      if (state === "unavailable") playLabel.textContent = "RETRY PAUSED";
+      if (state === "paused") playLabel.textContent = "STREAM PAUSED";
+      if (state === "blocked") playLabel.textContent = "PRESS PLAY TO RESUME";
+    },
+    onMessage(text) {
+      message.textContent = text;
+    }
+  });
+
   function validHttpUrl(value) {
     try {
       const parsed = new URL(value, window.location.href);
@@ -81,8 +97,9 @@
         throw new Error("invalid status response");
       }
 
-      const live = data.status === "playing" && data.stale !== true;
-      if (live) {
+      const playoutActive = data.status === "playing" && data.stale !== true;
+      const listenerVerified = data.listener_verified === true && data.listener_status === "healthy";
+      if (playoutActive && listenerVerified) {
         setStationState("ON AIR", true);
         if (typeof data.title === "string" && data.title.trim()) {
           title.textContent = data.title.trim().slice(0, 200);
@@ -90,8 +107,14 @@
             data.kind === "music" ? "Music" : "Now playing on RF983 Radio";
         } else {
           title.textContent = "RF983 Radio is on air.";
-          detail.textContent = "The station is reporting active playout.";
+          detail.textContent = "The public listener watchdog has confirmed decoded audio.";
         }
+      } else if (playoutActive) {
+        setStationState("STREAM UNVERIFIED");
+        title.textContent = typeof data.title === "string" && data.title.trim()
+          ? data.title.trim().slice(0, 200) : "Local playout is active.";
+        detail.textContent = "The broadcast engine is playing, but independent public-listener audio verification is " +
+          (typeof data.listener_status === "string" ? data.listener_status : "unknown") + ".";
       } else {
         setStationState("CURRENTLY OFF AIR");
         title.textContent = "RF983 Radio is preparing its next sound.";
@@ -109,20 +132,17 @@
 
   play.addEventListener("click", async () => {
     if (!streamUrl || !validHttpUrl(streamUrl)) return;
-    if (audio.paused) {
+    if (audio.paused || playerController.retryExhausted) {
       play.disabled = true;
-      try {
-        await audio.play();
-      } catch {
-        message.textContent = "Playback could not start. Check your connection and try again.";
-        play.disabled = false;
-      }
+      await playerController.play();
+      play.disabled = false;
     } else {
-      audio.pause();
+      playerController.pause();
     }
   });
 
   audio.addEventListener("playing", () => {
+    playerController.onPlaying();
     play.disabled = false;
     play.querySelector("span").textContent = "Ⅱ";
     play.setAttribute("aria-label", "Pause RF983 Radio");
@@ -138,19 +158,16 @@
       message.textContent = "Press play whenever you're ready.";
     }
   });
-  audio.addEventListener("waiting", () => {
-    message.textContent = "The stream is buffering. Playback will continue when data arrives.";
-  });
-  audio.addEventListener("stalled", () => {
-    message.textContent = "The stream has stalled. Your browser may reconnect automatically.";
-  });
+  audio.addEventListener("waiting", () => playerController.onWaiting());
+  audio.addEventListener("stalled", () => playerController.onStalled());
   audio.addEventListener("error", () => {
+    playerController.onError();
     play.disabled = false;
     play.querySelector("span").textContent = "▶";
     play.setAttribute("aria-label", "Play RF983 Radio");
-    playLabel.textContent = "STREAM UNAVAILABLE";
-    message.textContent = "The audio stream is unavailable. Please try again later.";
   });
+  window.addEventListener("offline", () => playerController.onOffline());
+  window.addEventListener("online", () => playerController.onOnline());
 
 
   function stationWindow() {
