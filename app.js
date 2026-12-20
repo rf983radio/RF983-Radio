@@ -152,6 +152,85 @@
     message.textContent = "The audio stream is unavailable. Please try again later.";
   });
 
+
+  function stationWindow() {
+    const start = new Date();
+    const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+    return "from=" + encodeURIComponent(start.toISOString().replace("Z", "+00:00")) +
+      "&to=" + encodeURIComponent(end.toISOString().replace("Z", "+00:00"));
+  }
+
+  function stationTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Time to be confirmed";
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata", weekday: "short", day: "numeric",
+      month: "short", hour: "numeric", minute: "2-digit", hour12: true
+    }).format(date) + " IST";
+  }
+
+  function renderPublicItems(target, items, emptyMessage, kind) {
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "feed-empty";
+      empty.textContent = emptyMessage;
+      target.appendChild(empty);
+      return;
+    }
+    items.slice(0, 40).forEach(item => {
+      const card = document.createElement("article");
+      card.className = "public-item";
+      const time = document.createElement("time");
+      time.className = "public-time";
+      time.dateTime = item.start_at;
+      time.textContent = stationTime(item.start_at);
+      const heading = document.createElement("h3");
+      heading.textContent = typeof item.title === "string" ? item.title.slice(0, 200) : "Untitled item";
+      const meta = document.createElement("span");
+      meta.className = "public-kind";
+      meta.textContent = kind === "news" ? "MALAYALAM NEWS" : "ON THE SCHEDULE";
+      card.append(time, meta, heading);
+      target.appendChild(card);
+    });
+  }
+
+  async function loadPublicCollection(endpoint, targetId, emptyMessage, kind) {
+    const target = document.getElementById(targetId);
+    if (!apiBaseUrl || !validHttpUrl(apiBaseUrl)) {
+      renderPublicItems(target, [], emptyMessage, kind);
+      return;
+    }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(apiBaseUrl + endpoint + "?" + stationWindow(), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("public feed request failed");
+      const payload = await response.json();
+      if (!payload || !Array.isArray(payload.items)) throw new Error("invalid public feed");
+      renderPublicItems(target, payload.items, emptyMessage, kind);
+    } catch {
+      renderPublicItems(target, [], kind === "news"
+        ? "Malayalam news is temporarily unavailable."
+        : "The programme schedule is temporarily unavailable.", kind);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function refreshPublicCollections() {
+    loadPublicCollection("/api/public/schedule", "programme-list",
+      "No programmes have been published for this period.", "schedule");
+    loadPublicCollection("/api/public/news", "news-list",
+      "No Malayalam news bulletins are scheduled for this period.", "news");
+  }
+
   menu.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     menu.setAttribute("aria-expanded", String(open));
@@ -164,6 +243,9 @@
   if (apiBaseUrl) {
     refreshPublicStatus();
     window.setInterval(refreshPublicStatus, pollMs);
+    refreshPublicCollections();
+    window.setInterval(refreshPublicCollections, Number.isFinite(Number(config.contentPollMs))
+      ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000);
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }

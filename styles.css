@@ -216,3 +216,26 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .on-air.is-live i { animation: none; }
 }
+
+/* Public programme and Malayalam news panels */
+.programme-section, .news-section { padding: clamp(78px, 9vw, 120px) var(--gutter); }
+.programme-section { background: #e8e9df; color: var(--ink); }
+.news-section { background: #151a13; color: #f4f5ed; }
+.programme-section .section-heading h2 em { color: #758c2d; }
+.news-section .section-heading h2 em { color: var(--lime); }
+.programme-section .section-heading > p { color: #73766c; }
+.news-section .section-heading > p { color: #a6aa9d; }
+.public-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.public-item { min-height: 160px; padding: 24px; border: 1px solid rgba(18,24,13,.16); background: rgba(255,255,255,.38); display: flex; flex-direction: column; align-items: flex-start; }
+.news-section .public-item { border-color: var(--line); background: rgba(255,255,255,.035); }
+.public-time { font-size: 11px; font-weight: 700; color: #657b27; }
+.news-section .public-time { color: var(--lime); }
+.public-kind { margin-top: 22px; font-size: 8px; letter-spacing: 1.5px; color: #7b8171; }
+.news-section .public-kind { color: #aab09d; }
+.public-item h3 { margin: 7px 0 0; font: 600 21px/1.25 var(--display); letter-spacing: -.04em; }
+.feed-empty { margin: 0; padding: 26px; border: 1px dashed rgba(70,80,50,.35); color: #73766c; font-size: 13px; line-height: 1.7; }
+.news-section .feed-empty { border-color: var(--line); color: #a6aa9d; }
+.feed-footnote { margin: 16px 0 0; font-size: 10px; line-height: 1.6; color: #7e8178; }
+.news-section .feed-footnote { color: #929b87; }
+@media (max-width: 900px) { .public-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .programme-section, .news-section { padding: 76px 6%; } .public-list { grid-template-columns: 1fr; } .public-item { min-height: 135px; } }

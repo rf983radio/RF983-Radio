@@ -25,3 +25,11 @@ require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public e
 require("RF983_OPERATOR_TOKEN" not in config and "icecast://" not in config, "public config contains no source credentials or operator token")
 require("prefers-reduced-motion" in css, "reduced-motion support remains available")
 print("RF983 public website contract checks passed.")
+
+require('id="programme-list"' in html and 'id="news-list"' in html, "programme and Malayalam news display regions exist")
+require('"/api/public/schedule"' in app and '"/api/public/news"' in app, "website uses the public schedule and news APIs")
+require('credentials: "omit"' in app and 'cache: "no-store"' in app, "public content requests omit credentials and cache")
+require('timeZone: "Asia/Kolkata"' in app, "programme and news times use India Standard Time")
+require("createElement" in app and "textContent" in app, "feed rendering uses safe DOM text insertion")
+
+require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
