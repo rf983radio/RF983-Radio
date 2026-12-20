@@ -156,8 +156,8 @@
   function stationWindow() {
     const start = new Date();
     const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
-    return "from=" + encodeURIComponent(start.toISOString()) +
-      "&to=" + encodeURIComponent(end.toISOString());
+    return "from=" + encodeURIComponent(start.toISOString().replace("Z", "+00:00")) +
+      "&to=" + encodeURIComponent(end.toISOString().replace("Z", "+00:00"));
   }
 
   function stationTime(value) {

@@ -31,3 +31,5 @@ require('"/api/public/schedule"' in app and '"/api/public/news"' in app, "websit
 require('credentials: "omit"' in app and 'cache: "no-store"' in app, "public content requests omit credentials and cache")
 require('timeZone: "Asia/Kolkata"' in app, "programme and news times use India Standard Time")
 require("createElement" in app and "textContent" in app, "feed rendering uses safe DOM text insertion")
+
+require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
