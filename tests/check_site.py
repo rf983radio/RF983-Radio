@@ -42,6 +42,6 @@ require('player-controller.js' in html, "tested reconnection controller is loade
 require('data.listener_verified === true' in app and 'data.listener_status === "healthy"' in app, "ON AIR requires fresh independent listener verification")
 require('STREAM UNVERIFIED' in app, "local playout without listener proof is not presented as ON AIR")
 
-require(not re.search(r'<(?:script|link)\\b[^>]+(?:src|href)\\s*=\\s*["\\']https?://', html, re.IGNORECASE), "HTML has no remotely hosted script, stylesheet or font dependency")
-require(not re.search(r'@import\\s+url\\(\\s*["\\']?https?://|url\\(\\s*["\\']?https?://', css, re.IGNORECASE), "CSS has no remotely hosted imports, fonts or images")
+require(not re.search(r'<(?:script|link)\b[^>]+(?:src|href)\s*=\s*["\']https?://', html, re.IGNORECASE), "HTML has no remotely hosted script, stylesheet or font dependency")
+require(not re.search(r'@import\s+url\(\s*["\']?https?://|url\(\s*["\']?https?://', css, re.IGNORECASE), "CSS has no remotely hosted imports, fonts or images")
 require("https://" not in app and "http://" not in app and "https://" not in config and "http://" not in config, "API and stream destinations are configuration-only, not hard-coded third-party endpoints")
