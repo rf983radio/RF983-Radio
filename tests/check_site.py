@@ -59,7 +59,7 @@ require(manifest["name"] == "RF983 Radio" and manifest["display"] == "standalone
 require(any(item.get("src") == "app-icon.svg" for item in manifest["icons"]), "PWA manifest includes the RF983 app icon")
 require("offline.html" in worker and "caches.open" in worker, "service worker pre-caches the offline shell")
 require(re.search(r'CACHE_NAME\s*=\s*"rf983-shell-v\d+"', worker) is not None, "service worker uses a versioned shell cache")
-require(worker.includes('"./player-controller.js"') && worker.includes('"./listener-diagnostics.js"'), "service worker pre-caches the player and local diagnostics modules")
+require('"./player-controller.js"' in worker and '"./listener-diagnostics.js"' in worker, "service worker pre-caches the player and local diagnostics modules")
 require("fetch(request)" in worker and "caches.match(request)" in worker, "static assets refresh online and fall back to cache offline")
 require("/api/" in worker and "audio" in worker and "destination" in worker, "service worker explicitly excludes API and audio traffic")
 require('request.headers.has("Range")' in worker, "service worker excludes partial/range requests")
