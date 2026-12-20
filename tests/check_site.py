@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free contract checks for the RF983 public website."""
 from pathlib import Path
+import json
 import re
 ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -45,3 +46,21 @@ require('STREAM UNVERIFIED' in app, "local playout without listener proof is not
 require(not re.search(r'<(?:script|link)\b[^>]+(?:src|href)\s*=\s*["\']https?://', html, re.IGNORECASE), "HTML has no remotely hosted script, stylesheet or font dependency")
 require(not re.search(r'@import\s+url\(\s*["\']?https?://|url\(\s*["\']?https?://', css, re.IGNORECASE), "CSS has no remotely hosted imports, fonts or images")
 require("https://" not in app and "http://" not in app and "https://" not in config and "http://" not in config, "API and stream destinations are configuration-only, not hard-coded third-party endpoints")
+
+# Progressive web app contract: the cached shell must never imply live service.
+manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+worker = (ROOT / "sw.js").read_text(encoding="utf-8")
+offline = (ROOT / "offline.html").read_text(encoding="utf-8")
+icon = (ROOT / "app-icon.svg").read_text(encoding="utf-8")
+
+require('rel="manifest" href="manifest.webmanifest"' in html, "installable web app manifest is linked")
+require('id="install-app"' in html and "beforeinstallprompt" in app, "browser install prompt is wired progressively")
+require(manifest["name"] == "RF983 Radio" and manifest["display"] == "standalone", "PWA manifest identifies the standalone radio app")
+require(any(item.get("src") == "app-icon.svg" for item in manifest["icons"]), "PWA manifest includes the RF983 app icon")
+require("offline.html" in worker and "caches.open" in worker, "service worker pre-caches the offline shell")
+require("fetch(request)" in worker and "caches.match(request)" in worker, "static assets refresh online and fall back to cache offline")
+require("/api/" in worker and "audio" in worker and "destination" in worker, "service worker explicitly excludes API and audio traffic")
+require('request.headers.has("Range")' in worker, "service worker excludes partial/range requests")
+require("url.origin !== self.location.origin" in worker, "service worker never intercepts cross-origin requests")
+require("BROADCAST-STATUS INDICATOR" in offline.upper() and "audio" in offline.lower(), "offline page clearly distinguishes cached shell from live broadcast")
+require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 SVG")

@@ -310,3 +310,8 @@ button:focus-visible,a:focus-visible { outline:2px solid var(--lime); outline-of
 .updates-stamp:hover { transform: rotate(0deg) scale(1.025); }
 a, button { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+
+/* Install prompt: keep the native browser button aligned with the site CTA. */
+.nav .install-cta { font: inherit; cursor: pointer; background: transparent; }
+.nav .install-cta:hover { background: var(--lime); color: var(--ink); }
+.nav .install-cta[hidden] { display: none; }
