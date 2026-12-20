@@ -1,0 +1,28 @@
+name: RF983 website checks
+
+on:
+  push:
+    branches: [main, part-5-public-listener-experience]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check config.js
+      - name: Check public website contract
+        run: python tests/check_site.py

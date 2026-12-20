@@ -8,28 +8,39 @@ Responsive public-facing website for RF983 Radio, built with plain HTML, CSS and
 
 Open `index.html` in a browser or serve this directory with any static web server.
 
-## Configure the radio player
+## Public configuration
 
-When the confirmed public stream URL is available, set `STREAM_URL` in `app.js`. The player intentionally remains disabled until a real stream address is configured. Do not publish private source credentials in this file.
+Edit `config.js` after the real endpoints are deployed and independently tested:
 
-## Current site sections
+- `streamUrl`: public listener URL for the single Icecast mount.
+- `apiBaseUrl`: public base URL of the Broadcast-Engine control API, with no trailing slash. The website reads only the unauthenticated `GET /api/live` endpoint.
+- `statusPollMs`: public status refresh interval, clamped between 5 and 60 seconds.
 
-- Station identity and introduction
-- Responsive navigation
-- Radio player interface
-- Station mission and multilingual music positioning
-- Malayalam news positioning
-- Community and station updates
+Example shape (replace with real public URLs only):
 
-This is the public-facing website foundation. It does not claim that the stream is currently live, and it is not yet connected to the Broadcast-Engine operator API.
+```js
+window.RF983_CONFIG = Object.freeze({
+  streamUrl: "https://radio.example.invalid/rf983",
+  apiBaseUrl: "https://api.example.invalid",
+  statusPollMs: 15000
+});
+```
 
+The example hostnames are placeholders, not working RF983 endpoints. Never put Icecast source credentials, operator tokens, or other secrets in `config.js`, `app.js`, or any public website file. The browser must use the public listener mount, never the private Icecast source URL.
 
-## Visual design
+## Public player behavior
 
-The site uses a responsive dark-and-lime visual system with:
-- Sticky, mobile-friendly navigation and clear keyboard focus states.
-- A custom RF983 SVG favicon.
-- Responsive hero artwork, station player panel and editorial content cards.
-- Reduced-motion support and accessible player status announcements.
+- One audio element and one configured stream URL.
+- User-initiated playback; no autoplay.
+- Live/off-air state and current item title from the public `/api/live` allowlist.
+- Status polling uses no-store requests, a five-second request timeout and bounded polling interval.
+- Audio buffering, pause, playback and stream errors are announced through an accessible live region.
+- If the API is unavailable, the player distinguishes status-service failure from audio playback state.
 
-The radio player remains intentionally disabled until a confirmed public stream URL is configured in `app.js`. The visual player is not evidence of a live broadcast.
+## Current boundaries
+
+No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API, manage schedules, publish news content, or claim that the station is live. The Malayalam news service still needs an approved editorial/content source and a public news contract before it can be displayed.
+
+## Design and accessibility
+
+The site uses a responsive dark-and-lime visual system, mobile navigation, keyboard focus states, reduced-motion support and status announcements for player changes.
