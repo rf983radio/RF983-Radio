@@ -18,7 +18,7 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp index.html app.js config.js player-controller.js styles.css favicon.svg /var/www/rf983/
+sudo cp index.html app.js config.js player-controller.js listener-diagnostics.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
 sudo chown -R root:www-data /var/www/rf983
 sudo find /var/www/rf983 -type d -exec chmod 0755 {} \\;
 sudo find /var/www/rf983 -type f -exec chmod 0644 {} \\;
@@ -77,6 +77,7 @@ node --test tests/player-controller.test.cjs
 node --check app.js
 node --check config.js
 node --check player-controller.js
+node --check listener-diagnostics.js
 ```
 
 ## Limits
