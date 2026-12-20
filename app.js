@@ -249,8 +249,6 @@
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }
-})();
-
   // Install support is progressive: browsers without an install prompt keep
   // the control hidden. iOS users can use the browser's Share > Add to Home
   // Screen action.
@@ -266,7 +264,12 @@
     installButton.disabled = true;
     try {
       await installPrompt.prompt();
-      await installPrompt.userChoice;
+      const choice = await installPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        message.textContent = "RF983 Radio is being installed on this device.";
+      }
+    } catch {
+      message.textContent = "The browser could not start installation. Use the browser menu to install RF983 Radio.";
     } finally {
       installPrompt = null;
       installButton.hidden = true;
