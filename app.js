@@ -125,7 +125,7 @@
 
   play.addEventListener("click", async () => {
     if (!streamUrl || !validHttpUrl(streamUrl)) return;
-    if (audio.paused) {
+    if (audio.paused || playerController.retryExhausted) {
       play.disabled = true;
       await playerController.play();
       play.disabled = false;

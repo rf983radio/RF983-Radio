@@ -50,6 +50,10 @@ test("retries with capped exponential backoff and then pauses automatic retries"
   assert.equal(h.timers.size, 0);
   assert.equal(h.states.at(-1), "unavailable");
   assert.equal(h.controller.wantsPlayback, true);
+  assert.equal(h.controller.retryExhausted, true);
+  h.audio.playImpl = async () => { h.audio.paused = false; };
+  await h.controller.play();
+  assert.equal(h.controller.retryExhausted, false);
 });
 
 test("manual pause cancels a pending retry and suppresses future reconnects", async () => {

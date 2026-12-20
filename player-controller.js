@@ -117,7 +117,8 @@
     return {
       play, pause, onPlaying, onWaiting, onStalled, onError, onOffline, onOnline,
       get wantsPlayback() { return wantsPlayback; },
-      get retryCount() { return retryCount; }
+      get retryCount() { return retryCount; },
+      get retryExhausted() { return retryCount >= maxRetries; }
     };
   }
   return { create };
