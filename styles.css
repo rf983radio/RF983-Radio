@@ -295,3 +295,18 @@ button:focus-visible,a:focus-visible { outline:2px solid var(--lime); outline-of
 @media (prefers-reduced-motion:reduce) {
   .equalizer b { animation:none; }
 }
+
+/* Integrated public-radio polish from the visual-refresh branch. */
+:root { --shadow-soft: 0 24px 70px rgba(0,0,0,.16); }
+.brand-mark { filter: drop-shadow(0 0 8px rgba(216,244,119,.14)); }
+.hero h1 { text-wrap: balance; }
+.hero-intro { max-width: 470px; }
+.art-core { transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s ease; }
+.hero-art:hover .art-core { transform: rotate(0) scale(1.035); box-shadow: 0 0 115px rgba(216,244,119,.22), inset -12px -16px 30px rgba(67,89,15,.12); }
+.button-light { border-radius: 999px; padding: 16px 25px; }
+.track-title { max-width: 520px; }
+.play-button:focus-visible { outline-color: var(--lime); }
+.feed-empty { border-radius: 12px; }
+.updates-stamp:hover { transform: rotate(0deg) scale(1.025); }
+a, button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
