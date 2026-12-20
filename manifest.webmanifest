@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "RF983 Radio",
+  "short_name": "RF983",
+  "description": "Your World. Your Sound. Multilingual music and Malayalam news.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10130f",
+  "theme_color": "#10130f",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
