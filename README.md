@@ -15,6 +15,7 @@ Edit `config.js` after the real endpoints are deployed and independently tested:
 - `streamUrl`: public listener URL for the single Icecast mount.
 - `apiBaseUrl`: public base URL of the Broadcast-Engine control API, with no trailing slash. The website reads only the unauthenticated `GET /api/live` endpoint.
 - `statusPollMs`: public status refresh interval, clamped between 5 and 60 seconds.
+- `contentPollMs`: programme/news refresh interval, clamped between 1 and 15 minutes.
 
 Example shape (replace with real public URLs only):
 
@@ -37,9 +38,19 @@ The example hostnames are placeholders, not working RF983 endpoints. Never put I
 - Audio buffering, pause, playback and stream errors are announced through an accessible live region.
 - If the API is unavailable, the player distinguishes status-service failure from audio playback state.
 
+## Public schedule and Malayalam news
+
+When `apiBaseUrl` is configured, the site reads only the read-only public
+`GET /api/public/schedule` and `GET /api/public/news` endpoints. It requests
+a rolling seven-day window, displays times in Asia/Kolkata, and refreshes the
+content at a bounded interval. Empty and unavailable states are shown without
+inventing programmes or news. News is limited by the engine to enabled
+Malayalam (`ml`) schedule entries. The site displays schedule metadata only;
+it does not publish articles or verify editorial content.
+
 ## Current boundaries
 
-No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API, manage schedules, publish news content, or claim that the station is live. The Malayalam news service still needs an approved editorial/content source and a public news contract before it can be displayed.
+No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API or publish news content. The public programme and news panels remain empty until the engine has enabled schedule entries and the public API is deployed. An approved editorial source and human review are still required before any news bulletin is scheduled.
 
 ## Design and accessibility
 
