@@ -108,7 +108,7 @@ test("successful playback clears retries and resets the retry counter", async ()
 });
 
 test("waiting schedules a delayed recovery rather than opening another player", async () => {
-  const h = harness({ stalledAfterMs: 7000 });
+  const h = harness({ stalledAfterMs: 7000, maxDelayMs: 10000 });
   await h.controller.play();
   h.controller.onWaiting();
   assert.equal(h.timers.size, 1);

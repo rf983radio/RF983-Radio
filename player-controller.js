@@ -47,7 +47,7 @@
       emit("reconnecting", "Connection interrupted. Reconnecting (" + retryCount + "/" + maxRetries + ")…");
       retryTimer = setTimer(function retry() {
         retryTimer = null;
-        connect(true);
+        return connect(true);
       }, delay);
     }
     async function connect(reload) {
