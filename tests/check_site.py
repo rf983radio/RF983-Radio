@@ -67,7 +67,7 @@ require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 
 
 
 require('listener-diagnostics.js' in html, "local listener diagnostics module is loaded")
-require('id="listener-diagnostics"' in (ROOT / "listener-diagnostics.js").read_text(encoding="utf-8"), "listener diagnostics panel has a stable accessible target")
+require('panel.id = "listener-diagnostics"' in (ROOT / "listener-diagnostics.js").read_text(encoding="utf-8"), "listener diagnostics panel has a stable accessible target")
 diagnostics = (ROOT / "listener-diagnostics.js").read_text(encoding="utf-8")
 require('addEventListener("playing"' in diagnostics and 'addEventListener("waiting"' in diagnostics and 'addEventListener("error"' in diagnostics, "listener diagnostics track playback, buffering and errors")
 require('addEventListener("online"' in diagnostics and 'addEventListener("offline"' in diagnostics, "listener diagnostics reflect browser network changes")
