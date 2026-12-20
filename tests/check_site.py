@@ -57,3 +57,9 @@ require("fetch(request)" in worker and "caches.match(request)" in worker, "stati
 require("/api/" in worker and "audio" in worker and "destination" in worker, "service worker explicitly excludes API and audio traffic")
 require("BROADCAST-STATUS INDICATOR" in offline.upper() and "audio" in offline.lower(), "offline page clearly distinguishes cached shell from live broadcast")
 require("<svg" in icon and "viewBox" in icon, "install icon is a scalable RF983 SVG")
+
+import re
+
+require(not re.search(r'<(?:script|link)\\b[^>]+(?:src|href)\\s*=\\s*["\\']https?://', html, re.IGNORECASE), "HTML has no remotely hosted script, stylesheet or font dependency")
+require(not re.search(r'@import\\s+url\\(\\s*["\\']?https?://|url\\(\\s*["\\']?https?://', css, re.IGNORECASE), "CSS has no remotely hosted imports, fonts or images")
+require("https://" not in app and "http://" not in app and "https://" not in config and "http://" not in config, "API and stream destinations are configuration-only, not hard-coded third-party endpoints")
