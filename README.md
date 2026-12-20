@@ -2,9 +2,9 @@
 
 **Your World. Your Sound.**
 
-Responsive public-facing website for RF983 Radio, built with plain HTML, CSS and JavaScript.
+Responsive public-facing website for RF983 Radio, built with plain HTML, CSS and JavaScript. It is self-hostable and has no third-party font, script, stylesheet, analytics or CDN runtime dependency.
 
-## Preview locally
+## Self-hosted deployment\n\nRF983 RADIO is intended to be served directly from RF983-controlled infrastructure. The site uses local HTML, CSS and JavaScript assets; its fonts use system font stacks, so a listener does not need Google Fonts or another external asset service. Use the Nginx example in the Broadcast-Engine repository to serve this directory from `/var/www/rf983` and proxy only the public API and listener mount.\n\nFor a same-origin deployment, set `streamUrl` to `https://YOUR-OWN-HOST/stream` and `apiBaseUrl` to `https://YOUR-OWN-HOST` in `config.js`. Do not add an external CDN, tunnel, hosted website platform or remote analytics script. See `docs/self-hosted-deployment.md` for the deployment checklist.\n\n## Preview locally
 
 Open `index.html` in a browser or serve this directory with any static web server.
 
@@ -60,3 +60,4 @@ No public stream URL or API base URL is configured in this repository. The playe
 ## Design and accessibility
 
 The site uses a responsive dark-and-lime visual system, mobile navigation, keyboard focus states, reduced-motion support and status announcements for player changes.
+\n\n## External dependency policy\n\nThe website must not load fonts, scripts, stylesheets, images, analytics or player code from third-party origins. The contract test rejects remotely hosted HTML/CSS assets and hard-coded API/stream endpoints. Package installation and source collaboration are separate from the public runtime; the deployed site must serve entirely from RF983-controlled infrastructure.\n
