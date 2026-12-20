@@ -8,7 +8,7 @@ Responsive public-facing website for RF983 Radio, built with plain HTML, CSS and
 
 RF983 RADIO is intended to run directly from RF983-controlled infrastructure. The public site uses local HTML, CSS, JavaScript and system font stacks; it does not require a third-party font, analytics, CDN or hosted website service. Use the Nginx example in the Broadcast-Engine repository to serve this directory from `/var/www/rf983` and proxy only the public API and listener mount.
 
-For a same-origin deployment, set `streamUrl` to `https://YOUR-OWN-HOST/stream` and `apiBaseUrl` to `https://YOUR-OWN-HOST` in `config.js`. Do not add an external CDN, tunnel, hosted website platform or remote analytics script. See `docs/self-hosted-deployment.md` in Broadcast-Engine for the deployment checklist.
+For a same-origin deployment, set `streamUrl` to `https://YOUR-OWN-HOST/stream` and `apiBaseUrl` to `https://YOUR-OWN-HOST` in `config.js`. Do not add an external CDN, tunnel, hosted website platform or remote analytics script. See `ops/SELF-HOSTED-DEPLOYMENT.md` in Broadcast-Engine for the deployment checklist.
 
 ## Preview locally
 
@@ -27,13 +27,13 @@ Example shape (replace with real public URLs only):
 
 ```js
 window.RF983_CONFIG = Object.freeze({
-  streamUrl: "https://radio.example.invalid/rf983",
-  apiBaseUrl: "https://api.example.invalid",
+  streamUrl: "https://radio.example.invalid/stream",
+  apiBaseUrl: "https://radio.example.invalid",
   statusPollMs: 15000
 });
 ```
 
-The example hostnames are placeholders, not working RF983 endpoints. Never put Icecast source credentials, operator tokens, or other secrets in `config.js`, `app.js`, or any public website file. The browser must use the public listener mount, never the private Icecast source URL.
+The example hostname is a placeholder, not a working RF983 endpoint. Never put Icecast source credentials, operator tokens, or other secrets in `config.js`, `app.js`, or any public website file. The browser must use the public listener route `/stream`, never the private Icecast source URL.
 
 ## Installable website and offline shell
 
