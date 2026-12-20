@@ -250,3 +250,41 @@
     setStationState("LIVE STATUS NOT CONNECTED");
   }
 })();
+
+  // Install support is progressive: browsers without an install prompt keep
+  // the control hidden. iOS users can use the browser's Share > Add to Home
+  // Screen action.
+  const installButton = document.getElementById("install-app");
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installButton.disabled = true;
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } finally {
+      installPrompt = null;
+      installButton.hidden = true;
+      installButton.disabled = false;
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    installButton.hidden = true;
+    message.textContent = "RF983 Radio has been installed on this device.";
+  });
+
+  // The service worker caches only the public site shell. It never caches
+  // API responses or audio, so an offline page cannot masquerade as live radio.
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
+        // Progressive enhancement: the website and player still work without it.
+      });
+    });
+  }
+})();
