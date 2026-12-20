@@ -315,3 +315,40 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 .nav .install-cta { font: inherit; cursor: pointer; background: transparent; }
 .nav .install-cta:hover { background: var(--lime); color: var(--ink); }
 .nav .install-cta[hidden] { display: none; }
+
+
+/* Private, browser-local listener diagnostics */
+.listener-diagnostics {
+  margin-top: 18px;
+  padding: 15px 18px;
+  border: 1px solid rgba(16, 19, 15, .18);
+  border-radius: 3px;
+  color: #343a2c;
+  background: rgba(255, 255, 255, .48);
+}
+.listener-diagnostics summary {
+  cursor: pointer;
+  color: #53641e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.listener-diagnostics summary:focus-visible {
+  outline-color: #758c2d;
+}
+.diagnostics-privacy {
+  margin: 12px 0;
+  color: #73766c;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.diagnostics-list {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.diagnostics-list dt { color: #73766c; }
+.diagnostics-list dd { margin: 0; color: #20251a; overflow-wrap: anywhere; }
