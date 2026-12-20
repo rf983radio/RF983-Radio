@@ -24,5 +24,9 @@ jobs:
         run: |
           node --check app.js
           node --check config.js
+          node --check player-controller.js
+          node --check tests/player-controller.test.cjs
+      - name: Test listener reconnection controller
+        run: node --test tests/player-controller.test.cjs
       - name: Check public website contract
         run: python tests/check_site.py

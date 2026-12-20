@@ -15,12 +15,12 @@ def require(condition, message):
 require(html.count("<audio ") == 1, "exactly one public audio element")
 require('id="radio-audio"' in html and 'id="play-button"' in html, "player controls are present")
 require('id="station-state"' in html and 'id="track-detail"' in html, "live metadata targets are present")
-require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="app.js"'), "public config loads before player code")
+require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="player-controller.js"') < html.index('src="app.js"'), "public config and player controller load before app code")
 require(r"\n" not in html, "HTML contains no escaped newline artifacts")
 require('"/api/live"' in app, "website reads only the public live endpoint")
 require('credentials: "omit"' in app and 'cache: "no-store"' in app, "status fetch omits credentials and cache")
 require("AbortController" in app and "controller.abort()" in app, "status fetch has a bounded timeout")
-require("audio.play()" in app and "autoplay" not in html.lower(), "playback is user initiated")
+require("playerController.play()" in app and "autoplay" not in html.lower(), "playback is user initiated")
 require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public endpoints remain unconfigured by default")
 require("RF983_OPERATOR_TOKEN" not in config and "icecast://" not in config, "public config contains no source credentials or operator token")
 require("prefers-reduced-motion" in css, "reduced-motion support remains available")
@@ -33,3 +33,7 @@ require('timeZone: "Asia/Kolkata"' in app, "programme and news times use India S
 require("createElement" in app and "textContent" in app, "feed rendering uses safe DOM text insertion")
 
 require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
+
+require('playerController.onError()' in app and 'playerController.onStalled()' in app, "player routes stream failures into the recovery controller")
+require('addEventListener("offline"' in app and 'addEventListener("online"' in app, "player responds to network connectivity changes")
+require('player-controller.js' in html, "tested reconnection controller is loaded by the public page")
