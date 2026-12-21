@@ -26,6 +26,7 @@
     onAir.classList.toggle("is-offline", !online);
   }
 
+  let mediaSession = null;
   const playerController = window.RF983Player.create({
     audio,
     onState(state) {
@@ -36,11 +37,19 @@
       if (state === "unavailable") playLabel.textContent = "RETRY PAUSED";
       if (state === "paused") playLabel.textContent = "STREAM PAUSED";
       if (state === "blocked") playLabel.textContent = "PRESS PLAY TO RESUME";
+      if (mediaSession) mediaSession.update(title.textContent, state === "connected" ? "playing" : state === "paused" ? "paused" : "none");
     },
     onMessage(text) {
       message.textContent = text;
     }
   });
+
+  if (window.RF983MediaSession) {
+    mediaSession = window.RF983MediaSession.create({
+      onPlay() { if (audio.paused) void playerController.play(); },
+      onPause() { playerController.pause(); }
+    });
+  }
 
   function validHttpUrl(value) {
     try {
@@ -136,6 +145,7 @@
         title.textContent = "RF983 Radio is preparing its next sound.";
         detail.textContent = "Now-playing details are hidden while the station is offline.";
       }
+      if (mediaSession) mediaSession.update(title.textContent, audio.paused ? "none" : "playing");
       const updated = formatUpdatedAt(data.updated_at);
       if (updated) detail.textContent += " " + updated;
     } catch {
@@ -183,6 +193,7 @@
     play.querySelector("span").textContent = "▶";
     play.setAttribute("aria-label", "Play RF983 Radio");
   });
+  window.addEventListener("pagehide", () => { if (mediaSession) mediaSession.destroy(); }, { once: true });
   window.addEventListener("offline", () => playerController.onOffline());
   window.addEventListener("online", () => playerController.onOnline());
 
