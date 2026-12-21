@@ -137,6 +137,6 @@ require("MessageChannel" in offline_readiness and "postMessage" in offline_readi
 require("navigator.onLine" in offline_readiness and "controllerchange" in offline_readiness, "offline readiness refreshes on network and service-worker control changes")
 require("fetch(" not in offline_readiness and "sendBeacon" not in offline_readiness, "offline readiness sends no listener or device telemetry")
 require("live radio" in offline_readiness.lower() and "still need the internet" in offline_readiness.lower(), "offline panel explicitly limits readiness to the website shell")
-require("offline-readiness.js" in readme and "does not make the live stream" in readme, "README documents offline readiness boundaries")
+require("offline-readiness.js" in readme and "live audio are intentionally not precached" in readme, "README documents offline readiness boundaries")
 require("offline-readiness.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment guide includes the offline readiness module")
 print("RF983 offline shell readiness contract checks passed.")
