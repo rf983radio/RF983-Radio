@@ -193,7 +193,6 @@
     play.querySelector("span").textContent = "▶";
     play.setAttribute("aria-label", "Play RF983 Radio");
   });
-  window.addEventListener("pagehide", () => { if (mediaSession) mediaSession.destroy(); }, { once: true });
   window.addEventListener("offline", () => playerController.onOffline());
   window.addEventListener("online", () => playerController.onOnline());
 
