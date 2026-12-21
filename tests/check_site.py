@@ -131,6 +131,7 @@ require('media/rf983-intro.mp3' in readme and 'does not autoplay or loop' in rea
 offline_readiness = (ROOT / "offline-readiness.js").read_text(encoding="utf-8")
 require('offline-readiness.js' in html and html.index('src="offline-readiness.js"') < html.index('src="app.js"'), "offline shell readiness module loads before application initialization")
 require('"RF983_GET_CACHE_STATUS"' in worker and '"RF983_CACHE_STATUS"' in worker, "service worker exposes a read-only local shell-cache status message")
+require('"./offline-readiness.js"' in worker and "rf983-shell-v6" in worker, "service worker v6 precaches the offline readiness module")
 require("cachedCount" in worker and "requiredCount" in worker and "offlineFallback" in worker, "service worker reports exact cached shell coverage and offline fallback presence")
 require("MessageChannel" in offline_readiness and "postMessage" in offline_readiness, "offline readiness asks the active worker for local cache evidence")
 require("navigator.onLine" in offline_readiness and "controllerchange" in offline_readiness, "offline readiness refreshes on network and service-worker control changes")
