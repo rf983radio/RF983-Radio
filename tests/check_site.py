@@ -114,3 +114,10 @@ require("new Map()" in feed_cache and "localStorage" not in feed_cache and "inde
 require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
 
 require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")
+
+
+intro_player = (ROOT / "intro-player.js").read_text(encoding="utf-8")
+require('id="intro-audio"' in html and 'id="intro-play-button"' in html, "station intro has a separate visitor-controlled player")
+require('src="intro-player.js"' in html and "intro-player.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "intro player script is included and documented for self-hosting")
+require("autoplay" not in html and "loop" not in html and "audio/mpeg" in intro_player, "intro preview does not autoplay or repeat")
+require("RF983Player" not in intro_player and "radio-audio" not in intro_player, "intro preview is isolated from the live stream player")
