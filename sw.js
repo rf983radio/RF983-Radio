@@ -11,6 +11,7 @@ const PRECACHE = [
   "./media-session.js",
   "./listener-diagnostics.js",
   "./public-poller.js",
+  "./public-feed-cache.js",
   "./favicon.svg",
   "./app-icon.svg",
   "./manifest.webmanifest",

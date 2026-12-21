@@ -19,6 +19,7 @@
   const apiBaseUrl = typeof config.apiBaseUrl === "string" ? config.apiBaseUrl.trim().replace(/\/$/, "") : "";
   const pollMs = Number.isFinite(Number(config.statusPollMs))
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
+  const publicFeedCache = window.RF983PublicFeedCache.create();
 
   function setStationState(value, online = false) {
     stationState.textContent = value;
@@ -213,30 +214,37 @@
     }).format(date) + " IST";
   }
 
-  function renderPublicItems(target, items, emptyMessage, kind) {
+  function renderPublicItems(target, items, emptyMessage, kind, stale = false) {
     target.replaceChildren();
     if (!Array.isArray(items) || items.length === 0) {
       const empty = document.createElement("p");
       empty.className = "feed-empty";
       empty.textContent = emptyMessage;
       target.appendChild(empty);
-      return;
+    } else {
+      items.slice(0, 40).forEach(item => {
+        const card = document.createElement("article");
+        card.className = "public-item";
+        const time = document.createElement("time");
+        time.className = "public-time";
+        time.dateTime = item.start_at;
+        time.textContent = stationTime(item.start_at);
+        const heading = document.createElement("h3");
+        heading.textContent = typeof item.title === "string" ? item.title.slice(0, 200) : "Untitled item";
+        const meta = document.createElement("span");
+        meta.className = "public-kind";
+        meta.textContent = kind === "news" ? "MALAYALAM NEWS" : "ON THE SCHEDULE";
+        card.append(time, meta, heading);
+        target.appendChild(card);
+      });
     }
-    items.slice(0, 40).forEach(item => {
-      const card = document.createElement("article");
-      card.className = "public-item";
-      const time = document.createElement("time");
-      time.className = "public-time";
-      time.dateTime = item.start_at;
-      time.textContent = stationTime(item.start_at);
-      const heading = document.createElement("h3");
-      heading.textContent = typeof item.title === "string" ? item.title.slice(0, 200) : "Untitled item";
-      const meta = document.createElement("span");
-      meta.className = "public-kind";
-      meta.textContent = kind === "news" ? "MALAYALAM NEWS" : "ON THE SCHEDULE";
-      card.append(time, meta, heading);
-      target.appendChild(card);
-    });
+    if (stale) {
+      const note = document.createElement("p");
+      note.className = "feed-stale";
+      note.setAttribute("role", "status");
+      note.textContent = "Updates are temporarily unavailable. Showing the last successfully loaded information from this visit.";
+      target.appendChild(note);
+    }
   }
 
   async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
@@ -259,11 +267,13 @@
       if (!response.ok) throw new Error("public feed request failed");
       const payload = await response.json();
       if (!payload || !Array.isArray(payload.items)) throw new Error("invalid public feed");
+      publicFeedCache.remember(endpoint, payload.items);
       renderPublicItems(target, payload.items, emptyMessage, kind);
     } catch {
-      renderPublicItems(target, [], kind === "news"
+      const previous = publicFeedCache.read(endpoint);
+      renderPublicItems(target, previous ? previous.items : [], previous ? emptyMessage : (kind === "news"
         ? "Malayalam news is temporarily unavailable."
-        : "The programme schedule is temporarily unavailable.", kind);
+        : "The programme schedule is temporarily unavailable."), kind, Boolean(previous));
     } finally {
       window.clearTimeout(timeout);
       request.cleanup();
