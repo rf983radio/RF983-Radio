@@ -85,6 +85,7 @@ require("ops/SELF-HOSTED-DEPLOYMENT.md" in readme, "README links to the actual s
 require("docs/self-hosted-deployment.md" not in readme, "README contains no stale deployment-guide path")
 
 require('public-poller.js' in html, "visibility-aware public poller is loaded before app code")
+require("public-poller.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public polling controller")
 require('"./public-poller.js"' in worker, "service worker caches the public polling controller")
 require('window.RF983PublicPoller.create' in app, "public API polling uses the shared lifecycle controller")
 require('statusPoller.start()' in app and 'contentPoller.start()' in app, "status and content pollers start independently")
