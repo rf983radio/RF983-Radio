@@ -114,3 +114,26 @@ test("reports task errors and continues with the next bounded poll", async () =>
   assert.equal(poller.scheduled, true);
   poller.stop();
 });
+
+test("visibility resume runs immediately after an aborted request settles", async () => {
+  let calls = 0;
+  let finishFirst;
+  const h = harness(() => {
+    calls += 1;
+    if (calls === 1) return new Promise(resolve => { finishFirst = resolve; });
+    return Promise.resolve();
+  });
+  h.poller.start();
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  h.document.visibilityState = "hidden";
+  h.document.emit("visibilitychange");
+  h.document.visibilityState = "visible";
+  h.document.emit("visibilitychange");
+  assert.equal(calls, 1, "a second request must not overlap the first");
+  finishFirst();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(calls, 2, "the queued refresh starts as soon as the first request settles");
+  h.poller.stop();
+});
