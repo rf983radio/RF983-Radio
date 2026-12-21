@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "rf983-shell-v5";
+const CACHE_NAME = "rf983-shell-v6";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const PRECACHE = [
   "./player-controller.js",
   "./media-session.js",
   "./listener-diagnostics.js",
+  "./offline-readiness.js",
   "./public-poller.js",
   "./public-feed-cache.js",
   "./intro-player.js",
@@ -19,6 +20,35 @@ const PRECACHE = [
   "./offline.html"
 ];
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|webmanifest|html)$/i;
+
+
+self.addEventListener("message", event => {
+  if (!event.data || event.data.type !== "RF983_GET_CACHE_STATUS") return;
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+
+  const report = async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const checks = await Promise.all(PRECACHE.map(async asset => {
+      const url = new URL(asset, self.registration.scope).href;
+      return Boolean(await cache.match(url));
+    }));
+    const cachedCount = checks.filter(Boolean).length;
+    port.postMessage({
+      type: "RF983_CACHE_STATUS",
+      cacheName: CACHE_NAME,
+      cachedCount,
+      requiredCount: PRECACHE.length,
+      complete: cachedCount === PRECACHE.length,
+      offlineFallback: Boolean(await cache.match(new URL("./offline.html", self.registration.scope).href))
+    });
+  };
+
+  const task = report().catch(() => {
+    port.postMessage({ type: "RF983_CACHE_STATUS", error: "cache-inspection-failed" });
+  });
+  if (typeof event.waitUntil === "function") event.waitUntil(task);
+});
 
 self.addEventListener("install", event => {
   event.waitUntil(
