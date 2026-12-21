@@ -293,7 +293,7 @@
     window.addEventListener("pagehide", () => {
       statusPoller.stop();
       contentPoller.stop();
-    }, { once: true });
+    });
     window.addEventListener("pageshow", () => {
       statusPoller.start();
       contentPoller.start();
