@@ -52,16 +52,11 @@
     });
   }
 
-  function validHttpUrl(value) {
-    try {
-      const parsed = new URL(value, window.location.href);
-      return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password;
-    } catch {
-      return false;
-    }
-  }
+  const endpointValidation = window.RF983EndpointValidation;
+  const validStreamUrl = value => Boolean(endpointValidation && endpointValidation.isPublicStreamUrl(value));
+  const validApiBaseUrl = value => Boolean(endpointValidation && endpointValidation.isPublicApiBaseUrl(value));
 
-  if (streamUrl && validHttpUrl(streamUrl)) {
+  if (streamUrl && validStreamUrl(streamUrl)) {
     audio.src = streamUrl;
     play.disabled = false;
     playLabel.textContent = "LISTEN LIVE";
@@ -101,7 +96,7 @@
       setStationState("LIVE STATUS NOT CONNECTED");
       return;
     }
-    if (!validHttpUrl(apiBaseUrl)) {
+    if (!validApiBaseUrl(apiBaseUrl)) {
       setStationState("STATUS CONFIGURATION INVALID");
       return;
     }
@@ -159,7 +154,7 @@
   }
 
   play.addEventListener("click", async () => {
-    if (!streamUrl || !validHttpUrl(streamUrl)) return;
+    if (!streamUrl || !validStreamUrl(streamUrl)) return;
     if (audio.paused || playerController.retryExhausted) {
       play.disabled = true;
       await playerController.play();
@@ -249,7 +244,7 @@
 
   async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
     const target = document.getElementById(targetId);
-    if (!apiBaseUrl || !validHttpUrl(apiBaseUrl)) {
+    if (!apiBaseUrl || !validApiBaseUrl(apiBaseUrl)) {
       renderPublicItems(target, [], emptyMessage, kind);
       return;
     }
