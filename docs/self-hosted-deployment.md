@@ -76,6 +76,7 @@ python tests/check_site.py
 node --test tests/player-controller.test.cjs
 node --check app.js
 node --check config.js
+node --check public-endpoint-validation.js
 node --check player-controller.js
 node --check listener-diagnostics.js
 node --check public-poller.js
