@@ -8,6 +8,7 @@ const PRECACHE = [
   "./app.js",
   "./config.js",
   "./player-controller.js",
+  "./media-session.js",
   "./listener-diagnostics.js",
   "./public-poller.js",
   "./public-feed-cache.js",
