@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "rf983-shell-v3";
+const CACHE_NAME = "rf983-shell-v4";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const PRECACHE = [
   "./player-controller.js",
   "./listener-diagnostics.js",
   "./public-poller.js",
+  "./public-feed-cache.js",
   "./favicon.svg",
   "./app-icon.svg",
   "./manifest.webmanifest",
