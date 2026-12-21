@@ -18,7 +18,9 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp index.html app.js config.js player-controller.js listener-diagnostics.js public-poller.js public-feed-cache.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
+sudo cp index.html app.js config.js player-controller.js listener-diagnostics.js public-poller.js public-feed-cache.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
+sudo install -d -o root -g www-data -m 0755 /var/www/rf983/media
+sudo cp media/rf983-intro.mp3.b64 /var/www/rf983/media/
 sudo chown -R root:www-data /var/www/rf983
 sudo find /var/www/rf983 -type d -exec chmod 0755 {} \\;
 sudo find /var/www/rf983 -type f -exec chmod 0644 {} \\;
@@ -79,6 +81,7 @@ node --check config.js
 node --check player-controller.js
 node --check listener-diagnostics.js
 node --check public-poller.js
+node --check intro-player.js
 node --check public-feed-cache.js
 node --test tests/public-poller.test.cjs tests/public-feed-cache.test.cjs
 ```
