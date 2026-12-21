@@ -104,3 +104,5 @@ require("publicFeedCache.remember(endpoint, payload.items)" in app and "publicFe
 require('className = "feed-stale"' in app and "last successfully loaded information" in app, "retained feed data is visibly labelled as stale")
 require("new Map()" in feed_cache and "localStorage" not in feed_cache and "indexedDB" not in feed_cache, "feed continuity is bounded to private in-memory browser state")
 require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
+
+require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")
