@@ -15,7 +15,7 @@ def require(condition, message):
         raise SystemExit("FAIL: " + message)
     print("PASS: " + message)
 
-require(html.count("<audio ") == 1, "exactly one public audio element")
+require(html.count("<audio ") == 2 and html.count('id="radio-audio"') == 1 and html.count('id="intro-audio"') == 1, "one live-stream player and one separate intro preview")
 require('id="radio-audio"' in html and 'id="play-button"' in html, "player controls are present")
 require('id="station-state"' in html and 'id="track-detail"' in html, "live metadata targets are present")
 require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="player-controller.js"') < html.index('src="app.js"'), "public config and player controller load before app code")
@@ -119,5 +119,5 @@ require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read
 intro_player = (ROOT / "intro-player.js").read_text(encoding="utf-8")
 require('id="intro-audio"' in html and 'id="intro-play-button"' in html, "station intro has a separate visitor-controlled player")
 require('src="intro-player.js"' in html and "intro-player.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "intro player script is included and documented for self-hosting")
-require("autoplay=" not in html and " autoplay>" not in html and "loop=" not in html and " loop>" not in html and "audio/mpeg" in intro_player, "intro preview does not autoplay or repeat")
+require(re.search(r"\s(?:autoplay|loop)(?:\s|=|>)", html, re.I) is None and "audio/mpeg" in intro_player, "intro preview does not autoplay or repeat")
 require("RF983Player" not in intro_player and "radio-audio" not in intro_player, "intro preview is isolated from the live stream player")
