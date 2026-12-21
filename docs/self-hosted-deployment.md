@@ -18,7 +18,7 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp index.html app.js config.js player-controller.js listener-diagnostics.js public-poller.js public-feed-cache.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
+sudo cp index.html app.js config.js public-endpoint-validation.js player-controller.js listener-diagnostics.js public-poller.js public-feed-cache.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
 sudo chown -R root:www-data /var/www/rf983
 sudo find /var/www/rf983 -type d -exec chmod 0755 {} \\;
 sudo find /var/www/rf983 -type f -exec chmod 0644 {} \\;
@@ -80,8 +80,22 @@ node --check player-controller.js
 node --check listener-diagnostics.js
 node --check public-poller.js
 node --check public-feed-cache.js
-node --test tests/public-poller.test.cjs tests/public-feed-cache.test.cjs
+node --test tests/public-poller.test.cjs tests/public-feed-cache.test.cjs tests/public-endpoint-validation.test.cjs
 ```
+
+## Runtime public endpoint validation
+
+The browser independently validates public endpoint configuration before enabling
+playback or making API requests. The stream must be an absolute HTTPS URL on
+standard port 443 with a valid public DNS hostname and the exact `/stream`
+path. The API base must be the HTTPS origin only. Credentials, query strings,
+fragments, private IP literals, placeholders, malformed hostnames and alternate
+ports are rejected. The validation module is local and is included in the
+versioned offline shell; it introduces no external runtime dependency.
+
+This is client-side configuration hygiene, not proof of DNS ownership, TLS
+validity, endpoint reachability or decoded public audio. Those remain server-side
+and production release checks.
 
 ## Limits
 
