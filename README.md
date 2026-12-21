@@ -91,8 +91,8 @@ not a substitute for the independent server-side audio watchdog.
 
 ## Public feed continuity during short outages
 
-Programme and Malayalam news panels keep the most recently successful response
-in browser memory for the current page visit. If a later refresh fails, the
+The `public-feed-cache.js` helper lets programme and Malayalam news panels keep
+the most recently successful response in browser memory for the current page visit. If a later refresh fails, the
 site keeps showing that snapshot with a visible "last successfully loaded"
 notice instead of silently replacing useful information with an empty panel.
 The schedule and news snapshots are independent, bounded to 40 entries each,
