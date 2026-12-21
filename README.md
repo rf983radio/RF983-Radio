@@ -101,3 +101,8 @@ sanitised before reuse, and cleared when the page is closed or reloaded.
 They are never written to local storage, IndexedDB, cookies, a service-worker
 cache, or any server. A stale snapshot is not proof that a programme is still
 scheduled or that a news bulletin is current; the visible warning is deliberate.
+
+
+## Station introduction preview
+
+The listen section includes a separate visitor-controlled RF983 intro preview. It loads the locally stored intro audio only after the visitor presses Play, and provides a Pause control while playing. It does not autoplay, repeat, connect to the live stream, or change the main broadcast player. The preview audio is not included in the offline website shell cache; visitors need a network connection to load it.
