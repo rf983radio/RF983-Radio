@@ -258,11 +258,25 @@
   }));
 
   if (apiBaseUrl) {
-    refreshPublicStatus();
-    window.setInterval(refreshPublicStatus, pollMs);
-    refreshPublicCollections();
-    window.setInterval(refreshPublicCollections, Number.isFinite(Number(config.contentPollMs))
-      ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000);
+    const statusPoller = window.RF983PublicPoller.create({
+      intervalMs: pollMs,
+      task: refreshPublicStatus
+    });
+    const contentPoller = window.RF983PublicPoller.create({
+      intervalMs: Number.isFinite(Number(config.contentPollMs))
+        ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000,
+      task: refreshPublicCollections
+    });
+    statusPoller.start();
+    contentPoller.start();
+    window.addEventListener("pagehide", () => {
+      statusPoller.stop();
+      contentPoller.stop();
+    }, { once: true });
+    window.addEventListener("pageshow", () => {
+      statusPoller.start();
+      contentPoller.start();
+    });
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }
