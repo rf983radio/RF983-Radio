@@ -3,28 +3,20 @@
   const button = document.getElementById("intro-play-button");
   const label = document.getElementById("intro-play-label");
   const message = document.getElementById("intro-player-message");
-  const audio = document.getElementById("intro-audio");
-  if (!button || !label || !message || !audio) return;
+  if (!button || !label || !message) return;
 
-  let objectUrl = null;
+  // A separate audio object keeps the station ident independent of the live stream player.
+  const audio = new Audio("./media/rf983-intro.mp3");
+  audio.preload = "none";
+  audio.loop = false;
   let loading = false;
 
-  async function loadIntro() {
-    const response = await fetch("./media/rf983-intro.mp3.b64", {
-      method: "GET", cache: "no-store", credentials: "same-origin"
-    });
-    if (!response.ok) throw new Error("The intro audio could not be loaded.");
-    const encoded = (await response.text()).replace(/\s/g, "");
-    if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
-      throw new Error("The intro audio file is invalid.");
-    }
-    const binary = atob(encoded);
-    const bytes = new Uint8Array(binary.length);
-    for (let offset = 0; offset < binary.length; offset += 1) {
-      bytes[offset] = binary.charCodeAt(offset);
-    }
-    objectUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-    audio.src = objectUrl;
+  function setPaused(messageText) {
+    label.textContent = "PLAY INTRO";
+    button.querySelector("span").textContent = "▶";
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", "Play RF983 intro");
+    if (messageText) message.textContent = messageText;
   }
 
   button.addEventListener("click", async () => {
@@ -33,18 +25,14 @@
       audio.pause();
       return;
     }
+
     loading = true;
     button.disabled = true;
+    message.textContent = "Loading the RF983 introduction…";
     try {
-      if (!audio.src) {
-        message.textContent = "Loading the RF983 intro…";
-        await loadIntro();
-      }
       await audio.play();
     } catch {
-      message.textContent = "The intro could not be played. Check your connection and try again.";
-      label.textContent = "PLAY INTRO";
-      button.setAttribute("aria-pressed", "false");
+      setPaused("The intro could not be played. Check your connection and try again.");
     } finally {
       loading = false;
       button.disabled = false;
@@ -55,27 +43,11 @@
     label.textContent = "PAUSE INTRO";
     button.querySelector("span").textContent = "Ⅱ";
     button.setAttribute("aria-pressed", "true");
+    button.setAttribute("aria-label", "Pause RF983 intro");
     message.textContent = "Playing the RF983 station introduction. The live radio service is not started.";
   });
-  audio.addEventListener("pause", () => {
-    label.textContent = "PLAY INTRO";
-    button.querySelector("span").textContent = "▶";
-    button.setAttribute("aria-pressed", "false");
-    message.textContent = "Intro paused. Press play to continue.";
-  });
-  audio.addEventListener("ended", () => {
-    label.textContent = "PLAY INTRO";
-    button.querySelector("span").textContent = "▶";
-    button.setAttribute("aria-pressed", "false");
-    message.textContent = "Intro finished. Press play to listen again.";
-  });
-  window.addEventListener("pagehide", () => {
-    audio.pause();
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      objectUrl = null;
-      audio.removeAttribute("src");
-      audio.load();
-    }
-  });
+  audio.addEventListener("pause", () => setPaused("Intro paused. Press play to continue."));
+  audio.addEventListener("ended", () => setPaused("Intro finished. Press play to listen again."));
+  audio.addEventListener("error", () => setPaused("The intro could not be loaded. Please try again."));
+  window.addEventListener("pagehide", () => audio.pause());
 })();

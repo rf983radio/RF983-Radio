@@ -114,3 +114,16 @@ require("new Map()" in feed_cache and "localStorage" not in feed_cache and "inde
 require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
 
 require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")
+
+
+# The station introduction is a separate, user-initiated preview, never live playout.
+intro_player = (ROOT / "intro-player.js").read_text(encoding="utf-8")
+intro_asset = ROOT / "media" / "rf983-intro.mp3"
+require('id="intro-play-button"' in html and 'id="intro-play-label"' in html, "separate station intro play/pause controls are present")
+require('src="intro-player.js"' in html and html.index('src="intro-player.js"') < html.index('src="app.js"'), "intro player loads before application initialization")
+require(intro_asset.is_file() and intro_asset.stat().st_size > 100000, "station introduction MP3 is included as a real website asset")
+require('new Audio("./media/rf983-intro.mp3")' in intro_player, "intro preview uses the local same-origin MP3 asset")
+require('audio.loop = false' in intro_player and "audio.play()" in intro_player and "audio.pause()" in intro_player, "intro preview supports one-time play and pause without looping")
+require('autoplay' not in intro_player.lower() and 'audio.autoplay' not in intro_player, "intro preview never autoplays")
+require('"./intro-player.js"' in worker and 'rf983-shell-v5' in worker, "service worker caches the intro player code in the new shell version")
+require('media/rf983-intro.mp3' in readme and 'does not autoplay or loop' in readme, "README documents the visitor-controlled intro preview")

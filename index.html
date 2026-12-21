@@ -55,6 +55,22 @@
         <div class="player-info"><div class="player-top"><span class="on-air" id="on-air-indicator"><i></i> <span id="station-state">STATION STATUS UNKNOWN</span></span><span class="station-id">RF983 · 001</span></div><div class="track-title" id="track-title">Your next favourite sound.</div><p class="track-detail" id="track-detail">Now-playing information will appear when the public status feed is connected.</p><p id="player-message" role="status" aria-live="polite">The player is waiting for the public stream configuration.</p><div class="player-controls"><button id="play-button" class="play-button" type="button" disabled aria-label="Play stream"><span>▶</span></button><div class="control-copy"><strong id="play-label">STREAM COMING SOON</strong><small>One station. One continuous stream.</small></div><span class="volume-icon" aria-hidden="true">◖))</span></div><audio id="radio-audio" preload="none"></audio></div>
       </div>
       <p class="player-note" id="player-note">The player activates when a confirmed public stream URL is configured. Live status is shown only when its public API endpoint is configured.</p>
+
+      <div class="intro-player-card" aria-labelledby="intro-player-title">
+        <div class="intro-player-copy">
+          <span class="intro-kicker">A LITTLE RF983 PREVIEW</span>
+          <h3 id="intro-player-title">Meet the sound of RF983.</h3>
+          <p>Listen to our station introduction. This is a separate preview, not the live radio stream.</p>
+        </div>
+        <div class="intro-player-controls">
+          <button id="intro-play-button" class="intro-play-button" type="button" aria-label="Play RF983 intro" aria-pressed="false"><span aria-hidden="true">▶</span></button>
+          <div class="intro-control-copy">
+            <strong id="intro-play-label">PLAY INTRO</strong>
+            <small>One-time playback · No autoplay · No repeat</small>
+          </div>
+        </div>
+        <p id="intro-player-message" class="intro-player-message" role="status" aria-live="polite">Press play whenever you want to hear the RF983 introduction.</p>
+      </div>
     </section>
 
     <section class="manifesto" id="about"><div class="manifesto-mark">“</div><div><span class="kicker">A FREQUENCY FOR EVERYONE</span><h2>Different voices.<br><em>One shared space.</em></h2><p>RF983 Radio is built around a simple idea: great music travels across borders, languages and generations. We bring a world of sound together, with Malayalam news as a dedicated part of the day.</p><a class="text-link dark-link" href="#sound">Explore what we stand for <span>↗</span></a></div><div class="manifesto-side">GOOD MUSIC<br>GOOD STORIES<br>GOOD COMPANY</div></section>
@@ -88,6 +104,7 @@
   <script src="listener-diagnostics.js"></script>
   <script src="public-poller.js"></script>
   <script src="public-feed-cache.js"></script>
+  <script src="intro-player.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
