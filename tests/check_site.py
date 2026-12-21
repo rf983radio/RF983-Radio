@@ -91,3 +91,5 @@ require('statusPoller.start()' in app and 'contentPoller.start()' in app, "statu
 require('pagehide' in app and 'pageshow' in app, "public polling stops and resumes with page lifecycle")
 require('visibilitychange' in (ROOT / "public-poller.js").read_text(encoding="utf-8"), "polling pauses while the page is hidden and refreshes when visible")
 print("RF983 public polling lifecycle contract checks passed.")
+
+require('requestController(signal)' in app and 'externalSignal.addEventListener("abort"' in app, "page lifecycle aborts in-flight public API requests")
