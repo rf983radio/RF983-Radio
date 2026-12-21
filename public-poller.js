@@ -21,6 +21,7 @@
     let timer = null;
     let controller = null;
     let active = false;
+    let refreshRequested = false;
     let stopped = true;
     let destroyed = false;
 
@@ -49,11 +50,21 @@
       } finally {
         if (controller === request) controller = null;
         active = false;
-        schedule();
+        if (refreshRequested && !stopped && !destroyed && doc.visibilityState !== "hidden") {
+          refreshRequested = false;
+          void run();
+        } else {
+          schedule();
+        }
       }
     }
     function refresh() {
       clearScheduled();
+      if (active) {
+        refreshRequested = true;
+        return Promise.resolve();
+      }
+      refreshRequested = false;
       return run();
     }
     function onVisibilityChange() {
@@ -74,6 +85,7 @@
     function stop() {
       if (stopped) return;
       stopped = true;
+      refreshRequested = false;
       clearScheduled();
       if (controller) controller.abort();
       doc.removeEventListener("visibilitychange", onVisibilityChange);
