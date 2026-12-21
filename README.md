@@ -49,6 +49,7 @@ The public site includes a progressive web app manifest and an optional browser 
 - If a listener connection drops after Play, the player retries with capped exponential backoff, waits while the device is offline, and retries promptly when it comes back online.
 - Manual pause cancels pending retries; repeated failures stop automatic retries until the listener presses Play again.
 - The player never creates a second audio element, changes the configured mount, or starts playback without a user action.
+- Where supported, browser lock-screen and headset controls can play, pause and stop RF983 through the same single player. Track metadata is bounded and contains no listener identifiers or private stream credentials; unsupported browsers continue with the normal page controls.
 - If the API is unavailable, the player distinguishes status-service failure from audio playback state.
 
 The reconnection controller is dependency-free and tested with Node's built-in test runner. See the Listener Reconnection guide in docs/listener-reconnection.md.
