@@ -19,7 +19,7 @@ function harness(task, visibility = "visible", intervalMs = 15000) {
   };
   const poller = create({ document, window, task, intervalMs });
   return {
-    poller, document, timers, listeners,
+    poller, document, window, timers, listeners,
     async runTimer() {
       const entry = timers.entries().next().value;
       assert.ok(entry, "expected a scheduled poll");
@@ -103,7 +103,7 @@ test("reports task errors and continues with the next bounded poll", async () =>
   const h = harness(async () => { throw new Error("offline"); });
   const poller = create({
     document: h.document,
-    window: { ...h.window },
+    window: h.window,
     intervalMs: 2000,
     task: async () => { throw new Error("offline"); },
     onError: () => { errors += 1; }
