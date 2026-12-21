@@ -91,13 +91,14 @@
       return attempt;
     }
     function play() {
-      if (!wantsPlayback) {
-        wantsPlayback = true;
-        intentVersion += 1;
-        retryCount = 0;
-        emit("connecting", "Connecting to the RF983 public audio stream…");
-      }
+      // A fresh explicit Play press is a new intent, including after retries
+      // have been exhausted. Concurrent presses still share the pending call.
+      if (connectPromise) return connectPromise;
+      wantsPlayback = true;
+      intentVersion += 1;
+      retryCount = 0;
       cancelRetry();
+      emit("connecting", "Connecting to the RF983 public audio stream…");
       return connect(false);
     }
     function pause() {
