@@ -89,3 +89,8 @@ This guide does not provision a server, domain, public IP, TLS certificate,
 firewall or stream. A browser-trusted HTTPS certificate and domain ownership
 must be arranged through an already controlled path. Do not sign up for a
 hosted website or CDN platform to deploy this site.
+
+
+## Offline shell diagnostics
+
+Deploy `offline-readiness.js` alongside the existing website assets and include it in the service-worker shell cache. The browser panel verifies the installed shell cache through a local service-worker message; it does not fetch or persist stream audio or API data. Keep the offline boundary visible: only the website shell and offline fallback are expected to work without a network connection.
