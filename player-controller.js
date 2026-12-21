@@ -19,6 +19,8 @@
     let wantsPlayback = false;
     let retryCount = 0;
     let retryTimer = null;
+    let intentVersion = 0;
+    let connectPromise = null;
 
     function emit(state, message) {
       onState(state);
@@ -50,42 +52,66 @@
         return connect(true);
       }, delay);
     }
-    async function connect(reload) {
-      if (!wantsPlayback) return false;
+    function connect(reload) {
+      if (!wantsPlayback) return Promise.resolve(false);
+      if (connectPromise) return connectPromise;
       if (!isOnline()) {
         emit("offline", "Your device is offline. RF983 will try again when the connection returns.");
-        return false;
+        return Promise.resolve(false);
       }
+      const attemptVersion = intentVersion;
       if (reload && typeof audio.load === "function") audio.load();
-      try {
-        await audio.play();
-        return true;
-      } catch (error) {
-        if (!wantsPlayback) return false;
-        if (error && error.name === "NotAllowedError") {
-          wantsPlayback = false;
-          cancelRetry();
-          emit("blocked", "Your browser needs another play-button press before audio can resume.");
+
+      const attempt = (async function () {
+        try {
+          await audio.play();
+          // A play promise can settle after the visitor has pressed Pause.
+          // Never let an obsolete asynchronous attempt restart playback.
+          if (!wantsPlayback || attemptVersion !== intentVersion) {
+            audio.pause();
+            return false;
+          }
+          return true;
+        } catch (error) {
+          if (!wantsPlayback || attemptVersion !== intentVersion) return false;
+          if (error && error.name === "NotAllowedError") {
+            wantsPlayback = false;
+            intentVersion += 1;
+            cancelRetry();
+            emit("blocked", "Your browser needs another play-button press before audio can resume.");
+            return false;
+          }
+          scheduleRetry();
           return false;
+        } finally {
+          if (connectPromise === attempt) connectPromise = null;
         }
-        scheduleRetry();
-        return false;
-      }
+      })();
+      connectPromise = attempt;
+      return attempt;
     }
-    async function play() {
-      wantsPlayback = true;
-      retryCount = 0;
+    function play() {
+      if (!wantsPlayback) {
+        wantsPlayback = true;
+        intentVersion += 1;
+        retryCount = 0;
+        emit("connecting", "Connecting to the RF983 public audio stream…");
+      }
       cancelRetry();
-      emit("connecting", "Connecting to the RF983 public audio stream…");
       return connect(false);
     }
     function pause() {
       wantsPlayback = false;
+      intentVersion += 1;
       cancelRetry();
       audio.pause();
       emit("paused", "Playback paused. Press play whenever you're ready.");
     }
     function onPlaying() {
+      if (!wantsPlayback) {
+        audio.pause();
+        return;
+      }
       cancelRetry();
       retryCount = 0;
       emit("connected", "Connected to the RF983 public audio stream.");
