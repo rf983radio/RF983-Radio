@@ -27,12 +27,16 @@ jobs:
           node --check player-controller.js
           node --check media-session.js
           node --check listener-diagnostics.js
+          node --check offline-readiness.js
           node --check public-poller.js
           node --check public-feed-cache.js
           node --check tests/public-feed-cache.test.cjs
           node --check sw.js
           node --check tests/player-controller.test.cjs
           node --check tests/media-session.test.cjs
+          node --check tests/service-worker.test.cjs
+      - name: Test service-worker offline shell status
+        run: node --test tests/service-worker.test.cjs
       - name: Test Media Session integration
         run: node --test tests/media-session.test.cjs
       - name: Test listener reconnection controller
