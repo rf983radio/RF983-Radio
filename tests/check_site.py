@@ -89,6 +89,7 @@ require('"./public-poller.js"' in worker, "service worker caches the public poll
 require('window.RF983PublicPoller.create' in app, "public API polling uses the shared lifecycle controller")
 require('statusPoller.start()' in app and 'contentPoller.start()' in app, "status and content pollers start independently")
 require('pagehide' in app and 'pageshow' in app, "public polling stops and resumes with page lifecycle")
+require(not re.search(r"addEventListener\\(\\s*[\'\"]pagehide[\'\"][^;]*\\{\\s*once\\s*:\\s*true", app), "pagehide cleanup remains registered across repeated BFCache navigations")
 require('visibilitychange' in (ROOT / "public-poller.js").read_text(encoding="utf-8"), "polling pauses while the page is hidden and refreshes when visible")
 print("RF983 public polling lifecycle contract checks passed.")
 
