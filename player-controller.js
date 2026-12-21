@@ -21,6 +21,7 @@
     let retryTimer = null;
     let intentVersion = 0;
     let connectPromise = null;
+    let queuedPlayPromise = null;
 
     function emit(state, message) {
       onState(state);
@@ -92,13 +93,31 @@
     }
     function play() {
       // A fresh explicit Play press is a new intent, including after retries
-      // have been exhausted. Concurrent presses still share the pending call.
-      if (connectPromise) return connectPromise;
+      // have been exhausted. Concurrent presses still share one operation.
+      if (connectPromise && wantsPlayback) {
+        return queuedPlayPromise || connectPromise;
+      }
       wantsPlayback = true;
       intentVersion += 1;
+      const requestedVersion = intentVersion;
       retryCount = 0;
       cancelRetry();
       emit("connecting", "Connecting to the RF983 public audio stream…");
+
+      if (connectPromise) {
+        // A previous Play may still be settling after Pause. Wait for that
+        // obsolete attempt to finish (and enforce its pause) before starting
+        // the new user intent, so its late completion cannot pause new audio.
+        const previousAttempt = connectPromise;
+        const queued = previousAttempt.then(function () {
+          if (!wantsPlayback || requestedVersion !== intentVersion) return false;
+          return connect(false);
+        }).finally(function () {
+          if (queuedPlayPromise === queued) queuedPlayPromise = null;
+        });
+        queuedPlayPromise = queued;
+        return queued;
+      }
       return connect(false);
     }
     function pause() {
