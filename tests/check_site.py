@@ -83,3 +83,13 @@ require("https://radio.example.invalid/stream" in readme, "README example uses t
 require("https://radio.example.invalid" in readme, "README example uses the same-origin public API base")
 require("ops/SELF-HOSTED-DEPLOYMENT.md" in readme, "README links to the actual self-hosted deployment guide")
 require("docs/self-hosted-deployment.md" not in readme, "README contains no stale deployment-guide path")
+
+require('public-poller.js' in html, "visibility-aware public poller is loaded before app code")
+require('"./public-poller.js"' in worker, "service worker caches the public polling controller")
+require('window.RF983PublicPoller.create' in app, "public API polling uses the shared lifecycle controller")
+require('statusPoller.start()' in app and 'contentPoller.start()' in app, "status and content pollers start independently")
+require('pagehide' in app and 'pageshow' in app, "public polling stops and resumes with page lifecycle")
+require('visibilitychange' in (ROOT / "public-poller.js").read_text(encoding="utf-8"), "polling pauses while the page is hidden and refreshes when visible")
+print("RF983 public polling lifecycle contract checks passed.")
+
+require('requestController(signal)' in app and 'externalSignal.addEventListener("abort"' in app, "page lifecycle aborts in-flight public API requests")

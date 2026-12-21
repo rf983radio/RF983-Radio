@@ -62,6 +62,21 @@
     message.textContent = "The public stream address has not been configured yet.";
   }
 
+  function requestController(externalSignal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) controller.abort();
+      else externalSignal.addEventListener("abort", abort, { once: true });
+    }
+    return {
+      controller,
+      cleanup() {
+        if (externalSignal) externalSignal.removeEventListener("abort", abort);
+      }
+    };
+  }
+
   function formatUpdatedAt(value) {
     if (typeof value !== "string") return "";
     const date = new Date(value);
@@ -71,7 +86,7 @@
     }).format(date) + ".";
   }
 
-  async function refreshPublicStatus() {
+  async function refreshPublicStatus(signal) {
     if (!apiBaseUrl) {
       setStationState("LIVE STATUS NOT CONNECTED");
       return;
@@ -81,7 +96,8 @@
       return;
     }
 
-    const controller = new AbortController();
+    const request = requestController(signal);
+    const controller = request.controller;
     const timeout = window.setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch(apiBaseUrl + "/api/live", {
@@ -127,6 +143,7 @@
       detail.textContent = "The public status service could not be reached. This does not necessarily mean the audio stream is down.";
     } finally {
       window.clearTimeout(timeout);
+      request.cleanup();
     }
   }
 
@@ -212,13 +229,14 @@
     });
   }
 
-  async function loadPublicCollection(endpoint, targetId, emptyMessage, kind) {
+  async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
     const target = document.getElementById(targetId);
     if (!apiBaseUrl || !validHttpUrl(apiBaseUrl)) {
       renderPublicItems(target, [], emptyMessage, kind);
       return;
     }
-    const controller = new AbortController();
+    const request = requestController(signal);
+    const controller = request.controller;
     const timeout = window.setTimeout(() => controller.abort(), 6000);
     try {
       const response = await fetch(apiBaseUrl + endpoint + "?" + stationWindow(), {
@@ -238,14 +256,17 @@
         : "The programme schedule is temporarily unavailable.", kind);
     } finally {
       window.clearTimeout(timeout);
+      request.cleanup();
     }
   }
 
-  function refreshPublicCollections() {
-    loadPublicCollection("/api/public/schedule", "programme-list",
-      "No programmes have been published for this period.", "schedule");
-    loadPublicCollection("/api/public/news", "news-list",
-      "No Malayalam news bulletins are scheduled for this period.", "news");
+  function refreshPublicCollections(signal) {
+    return Promise.all([
+      loadPublicCollection("/api/public/schedule", "programme-list",
+        "No programmes have been published for this period.", "schedule", signal),
+      loadPublicCollection("/api/public/news", "news-list",
+        "No Malayalam news bulletins are scheduled for this period.", "news", signal)
+    ]);
   }
 
   menu.addEventListener("click", () => {
@@ -258,11 +279,25 @@
   }));
 
   if (apiBaseUrl) {
-    refreshPublicStatus();
-    window.setInterval(refreshPublicStatus, pollMs);
-    refreshPublicCollections();
-    window.setInterval(refreshPublicCollections, Number.isFinite(Number(config.contentPollMs))
-      ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000);
+    const statusPoller = window.RF983PublicPoller.create({
+      intervalMs: pollMs,
+      task: refreshPublicStatus
+    });
+    const contentPoller = window.RF983PublicPoller.create({
+      intervalMs: Number.isFinite(Number(config.contentPollMs))
+        ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000,
+      task: refreshPublicCollections
+    });
+    statusPoller.start();
+    contentPoller.start();
+    window.addEventListener("pagehide", () => {
+      statusPoller.stop();
+      contentPoller.stop();
+    }, { once: true });
+    window.addEventListener("pageshow", () => {
+      statusPoller.start();
+      contentPoller.start();
+    });
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }
