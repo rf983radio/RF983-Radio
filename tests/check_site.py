@@ -105,6 +105,16 @@ require('setAction("play", onPlay)' in media_session and 'setAction("pause", onP
 require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
 require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
 
+# Progressive Media Session support: lock-screen controls reuse the one public player.
+media_session = (ROOT / "media-session.js").read_text(encoding="utf-8")
+require('media-session.js' in html, "Media Session adapter loads before app code")
+require('"./media-session.js"' in worker, "PWA shell pre-caches the Media Session adapter")
+require('window.RF983MediaSession.create' in app, "player wires native Media Session controls")
+require('setAction("play", onPlay)' in media_session and 'setAction("pause", onPause)' in media_session, "Media Session exposes play and pause actions")
+require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
+require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
+
+# Public-feed continuity checks are kept in a separate block to avoid append-only merge overlap.
 feed_cache = (ROOT / "public-feed-cache.js").read_text(encoding="utf-8")
 require('public-feed-cache.js' in html and html.index('src="public-feed-cache.js"') < html.index('src="app.js"'), "bounded public feed cache loads before app code")
 require('"./public-feed-cache.js"' in worker and 'rf983-shell-v4' in worker, "service worker versions and precaches the feed continuity module")
