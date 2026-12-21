@@ -28,6 +28,7 @@ jobs:
           node --check media-session.js
           node --check listener-diagnostics.js
           node --check public-poller.js
+          node --check intro-player.js
           node --check public-feed-cache.js
           node --check tests/public-feed-cache.test.cjs
           node --check sw.js
