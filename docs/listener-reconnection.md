@@ -35,3 +35,14 @@ The Node tests exercise retry timing, retry exhaustion, manual pause, offline/on
 ## Limits
 
 The browser can only reconnect to an available public listener. It cannot restart the Broadcast Engine, Icecast, or a cloud VM. A healthy player retry loop does not prove the station is broadcasting, and no live endpoint is configured in this repository yet.
+
+
+## Public schedule and news continuity
+
+The schedule and Malayalam news panels retain their last successful response in
+bounded in-memory browser state for the current page visit. When a later API
+request fails, the previous items remain visible with an explicit warning that
+they may be out of date. Schedule and news are cached independently. The browser
+does not persist these snapshots across reloads and the service worker never
+caches API responses. A stale display is informational only and must not be
+treated as proof that a programme remains scheduled or a bulletin remains current.

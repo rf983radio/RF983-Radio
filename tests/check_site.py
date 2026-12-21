@@ -104,3 +104,13 @@ require('window.RF983MediaSession.create' in app, "player wires native Media Ses
 require('setAction("play", onPlay)' in media_session and 'setAction("pause", onPause)' in media_session, "Media Session exposes play and pause actions")
 require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
 require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
+
+feed_cache = (ROOT / "public-feed-cache.js").read_text(encoding="utf-8")
+require('public-feed-cache.js' in html and html.index('src="public-feed-cache.js"') < html.index('src="app.js"'), "bounded public feed cache loads before app code")
+require('"./public-feed-cache.js"' in worker and 'rf983-shell-v4' in worker, "service worker versions and precaches the feed continuity module")
+require("publicFeedCache.remember(endpoint, payload.items)" in app and "publicFeedCache.read(endpoint)" in app, "successful public feeds are retained for transient outage continuity")
+require('className = "feed-stale"' in app and "last successfully loaded information" in app, "retained feed data is visibly labelled as stale")
+require("new Map()" in feed_cache and "localStorage" not in feed_cache and "indexedDB" not in feed_cache, "feed continuity is bounded to private in-memory browser state")
+require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
+
+require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")

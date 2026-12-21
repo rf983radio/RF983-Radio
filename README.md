@@ -88,3 +88,16 @@ fingerprints, use analytics, or transmit listener activity. Browser network
 status is only a device-level hint; it is not proof that the public internet
 or RF983 stream is reachable. The panel is local troubleshooting information,
 not a substitute for the independent server-side audio watchdog.
+
+
+## Public feed continuity during short outages
+
+The `public-feed-cache.js` helper lets programme and Malayalam news panels keep
+the most recently successful response in browser memory for the current page visit. If a later refresh fails, the
+site keeps showing that snapshot with a visible "last successfully loaded"
+notice instead of silently replacing useful information with an empty panel.
+The schedule and news snapshots are independent, bounded to 40 entries each,
+sanitised before reuse, and cleared when the page is closed or reloaded.
+They are never written to local storage, IndexedDB, cookies, a service-worker
+cache, or any server. A stale snapshot is not proof that a programme is still
+scheduled or that a news bulletin is current; the visible warning is deliberate.

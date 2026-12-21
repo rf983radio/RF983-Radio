@@ -352,3 +352,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 }
 .diagnostics-list dt { color: #73766c; }
 .diagnostics-list dd { margin: 0; color: #20251a; overflow-wrap: anywhere; }
+
+/* Clearly label in-memory last-known-good public feeds during API interruptions. */
+.feed-stale {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 15px;
+  border-left: 3px solid #758c2d;
+  background: rgba(117, 140, 45, .09);
+  color: #5c654b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.news-section .feed-stale {
+  border-left-color: var(--lime);
+  background: rgba(216, 244, 119, .07);
+  color: #c0c7b5;
+}
