@@ -145,6 +145,49 @@ test("duplicate play requests share one in-flight browser audio operation", asyn
   assert.equal(h.audio.playCalls, 1);
 });
 
+test("a new Play after Pause waits for the obsolete attempt before reconnecting", async () => {
+  const h = harness();
+  let resolveFirst;
+  let calls = 0;
+  h.audio.playImpl = () => {
+    calls += 1;
+    if (calls === 1) return new Promise(resolve => { resolveFirst = resolve; });
+    h.audio.paused = false;
+    return Promise.resolve();
+  };
+
+  const first = h.controller.play();
+  h.controller.pause();
+  const resumed = h.controller.play();
+  const duplicate = h.controller.play();
+  assert.equal(h.audio.playCalls, 1, "new intent waits for the old browser operation");
+  assert.equal(resumed, duplicate, "duplicate Play presses share the queued intent");
+
+  resolveFirst();
+  assert.equal(await first, false);
+  assert.equal(await resumed, true);
+  assert.equal(h.audio.playCalls, 2);
+  assert.equal(h.controller.wantsPlayback, true);
+  assert.equal(h.audio.paused, false);
+  assert.equal(h.timers.size, 0);
+});
+
+test("Pause cancels a queued Play intent while an older attempt is settling", async () => {
+  const h = harness();
+  let resolveFirst;
+  h.audio.playImpl = () => new Promise(resolve => { resolveFirst = resolve; });
+  const first = h.controller.play();
+  h.controller.pause();
+  const queued = h.controller.play();
+  h.controller.pause();
+  resolveFirst();
+  assert.equal(await first, false);
+  assert.equal(await queued, false);
+  assert.equal(h.audio.playCalls, 1);
+  assert.equal(h.controller.wantsPlayback, false);
+  assert.equal(h.timers.size, 0);
+});
+
 test("a rejected play promise from an obsolete intent does not schedule a retry", async () => {
   const h = harness();
   let rejectPlay;
