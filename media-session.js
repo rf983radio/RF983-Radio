@@ -6,7 +6,8 @@
 })(typeof globalThis === "object" ? globalThis : this, function buildMediaSession() {
   function create(options) {
     options = options || {};
-    const media = options.mediaSession || (typeof navigator === "object" ? navigator.mediaSession : null);
+    const media = Object.prototype.hasOwnProperty.call(options, "mediaSession")
+      ? options.mediaSession : (typeof navigator === "object" ? navigator.mediaSession : null);
     const MediaMetadataCtor = options.MediaMetadata || (typeof MediaMetadata === "function" ? MediaMetadata : null);
     const onPlay = typeof options.onPlay === "function" ? options.onPlay : function () {};
     const onPause = typeof options.onPause === "function" ? options.onPause : function () {};
