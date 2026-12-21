@@ -96,6 +96,14 @@ print("RF983 public polling lifecycle contract checks passed.")
 
 require('requestController(signal)' in app and 'externalSignal.addEventListener("abort"' in app, "page lifecycle aborts in-flight public API requests")
 
+# Progressive Media Session support: lock-screen controls reuse the one public player.
+media_session = (ROOT / "media-session.js").read_text(encoding="utf-8")
+require('media-session.js' in html, "Media Session adapter loads before app code")
+require('"./media-session.js"' in worker, "PWA shell pre-caches the Media Session adapter")
+require('window.RF983MediaSession.create' in app, "player wires native Media Session controls")
+require('setAction("play", onPlay)' in media_session and 'setAction("pause", onPause)' in media_session, "Media Session exposes play and pause actions")
+require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
+require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
 
 
 feed_cache = (ROOT / "public-feed-cache.js").read_text(encoding="utf-8")
@@ -107,13 +115,3 @@ require("new Map()" in feed_cache and "localStorage" not in feed_cache and "inde
 require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
 
 require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")
-
-
-# Progressive Media Session support: lock-screen controls reuse the one public player.
-media_session = (ROOT / "media-session.js").read_text(encoding="utf-8")
-require('media-session.js' in html, "Media Session adapter loads before app code")
-require('"./media-session.js"' in worker, "PWA shell pre-caches the Media Session adapter")
-require('window.RF983MediaSession.create' in app, "player wires native Media Session controls")
-require('setAction("play", onPlay)' in media_session and 'setAction("pause", onPause)' in media_session, "Media Session exposes play and pause actions")
-require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
-require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
