@@ -20,6 +20,35 @@ const PRECACHE = [
 ];
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|webmanifest|html)$/i;
 
+
+self.addEventListener("message", event => {
+  if (!event.data || event.data.type !== "RF983_GET_CACHE_STATUS") return;
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+
+  const report = async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const checks = await Promise.all(PRECACHE.map(async asset => {
+      const url = new URL(asset, self.registration.scope).href;
+      return Boolean(await cache.match(url));
+    }));
+    const cachedCount = checks.filter(Boolean).length;
+    port.postMessage({
+      type: "RF983_CACHE_STATUS",
+      cacheName: CACHE_NAME,
+      cachedCount,
+      requiredCount: PRECACHE.length,
+      complete: cachedCount === PRECACHE.length,
+      offlineFallback: Boolean(await cache.match(new URL("./offline.html", self.registration.scope).href))
+    });
+  };
+
+  const task = report().catch(() => {
+    port.postMessage({ type: "RF983_CACHE_STATUS", error: "cache-inspection-failed" });
+  });
+  if (typeof event.waitUntil === "function") event.waitUntil(task);
+});
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE))
