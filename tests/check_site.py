@@ -105,7 +105,6 @@ require('setAction("play", onPlay)' in media_session and 'setAction("pause", onP
 require('slice(0, 200)' in media_session and 'RF983 Radio' in media_session, "lock-screen metadata is bounded and station-branded")
 require('credentials' not in media_session and 'fetch(' not in media_session, "Media Session adapter performs no network or credential operations")
 
-
 feed_cache = (ROOT / "public-feed-cache.js").read_text(encoding="utf-8")
 require('public-feed-cache.js' in html and html.index('src="public-feed-cache.js"') < html.index('src="app.js"'), "bounded public feed cache loads before app code")
 require('"./public-feed-cache.js"' in worker and 'rf983-shell-v4' in worker, "service worker versions and precaches the feed continuity module")
