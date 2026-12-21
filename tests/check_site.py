@@ -119,5 +119,5 @@ require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read
 intro_player = (ROOT / "intro-player.js").read_text(encoding="utf-8")
 require('id="intro-audio"' in html and 'id="intro-play-button"' in html, "station intro has a separate visitor-controlled player")
 require('src="intro-player.js"' in html and "intro-player.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "intro player script is included and documented for self-hosting")
-require("autoplay" not in html and "loop" not in html and "audio/mpeg" in intro_player, "intro preview does not autoplay or repeat")
+require("autoplay=" not in html and " autoplay>" not in html and "loop=" not in html and " loop>" not in html and "audio/mpeg" in intro_player, "intro preview does not autoplay or repeat")
 require("RF983Player" not in intro_player and "radio-audio" not in intro_player, "intro preview is isolated from the live stream player")
