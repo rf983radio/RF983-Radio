@@ -29,3 +29,13 @@ test("rejects unsupported languages and switches back to English",()=>{
  assert.equal(i18n.setLanguage("fr"),"ml");assert.equal(i18n.t("nav_about"),"ഞങ്ങളെക്കുറിച്ച്");
  assert.equal(i18n.toggle(),"en");assert.equal(doc.documentElement.lang,"en");
 });
+
+test("every published interface key has English and Malayalam copy",()=>{
+ const {messages}=require("../i18n.js");
+ assert.deepEqual(Object.keys(messages.en).sort(),Object.keys(messages.ml).sort());
+ for(const [key,value] of Object.entries(messages.ml)) assert.ok(value && value!==key, "missing Malayalam translation: "+key);
+});
+test("extended listener, schedule and news copy is available in Malayalam",()=>{
+ const {messages}=require("../i18n.js");
+ for(const key of ["schedule_intro","schedule_footnote","news_intro","news_footnote","music_description","community_description","updates_description","back_to_top","player_connecting","status_unavailable","intro_playing"]) assert.ok(messages.ml[key], "missing "+key);
+});
