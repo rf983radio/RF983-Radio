@@ -6,9 +6,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "public-feed-validation.js"), "utf8");
-const module = { exports: {} };
-vm.runInNewContext(source, { module, exports: module.exports, Intl, Date, Object, Set, Number, String, RegExp });
-const { validate } = module.exports;
+const commonJsModule = { exports: {} };
+vm.runInNewContext(source, {
+  module: commonJsModule,
+  exports: commonJsModule.exports,
+  Intl, Date, Object, Set, Number, String, RegExp
+});
+const { validate } = commonJsModule.exports;
 
 function item(kind = "programme") {
   const value = {
