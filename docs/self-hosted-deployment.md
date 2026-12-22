@@ -18,7 +18,7 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp index.html app.js config.js public-endpoint-validation.js player-controller.js listener-diagnostics.js public-poller.js public-feed-cache.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
+sudo cp -a index.html app.js config.js public-endpoint-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
 sudo chown -R root:www-data /var/www/rf983
 sudo find /var/www/rf983 -type d -exec chmod 0755 {} \\;
 sudo find /var/www/rf983 -type f -exec chmod 0644 {} \\;
