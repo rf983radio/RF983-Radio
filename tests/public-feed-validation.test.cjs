@@ -93,9 +93,9 @@ test("rejects unknown IANA zones and timestamp offsets inconsistent with the zon
   assert.equal(validate(feed("programme", [mismatch]), "programme").ok, false);
 });
 
-test("detects duplicate occurrences even when timestamps use different offsets", () => {
+test("detects duplicate occurrences across equivalent timestamp representations", () => {
   const original = item();
-  const duplicate = { ...original, start_at: "2026-12-23T03:30:00Z" };
+  const duplicate = { ...original, start_at: "2026-12-23T09:00:00.000+05:30" };
   assert.equal(validate(feed("programme", [original, duplicate]), "programme").ok, false);
 });
 
