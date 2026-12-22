@@ -5,6 +5,10 @@
   const i18n = window.RF983I18n.create(document);
   i18n.apply();
   const languageToggle = document.getElementById("language-toggle");
+  function setLocalizedText(node, key) {
+    node.setAttribute("data-i18n", key);
+    node.textContent = i18n.t(key);
+  }
   const audio = document.getElementById("radio-audio");
   const play = document.getElementById("play-button");
   const playLabel = document.getElementById("play-label");
@@ -34,27 +38,31 @@
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
   const publicFeedCache = window.RF983PublicFeedCache.create();
 
+  const stationStateKeys = { "LIVE STATUS NOT CONNECTED":"status_not_connected", "STATUS CONFIGURATION INVALID":"status_invalid", "ON AIR":"status_on_air", "STREAM UNVERIFIED":"status_unverified", "CURRENTLY OFF AIR":"status_off_air", "LIVE STATUS UNAVAILABLE":"status_unavailable" };
   function setStationState(value, online = false) {
-    stationState.textContent = value;
+    setLocalizedText(stationState, stationStateKeys[value] || "station_unknown");
     onAir.classList.toggle("is-live", online);
     onAir.classList.toggle("is-offline", !online);
   }
 
+  const playerMessageKeys = {"Your device is offline. RF983 will try again when the connection returns.":"state_offline_message","Automatic reconnection paused after repeated attempts. Press play to try again.":"state_retry_exhausted_message","Your browser needs another play-button press before audio can resume.":"state_blocked_message","Connecting to the RF983 public audio stream…":"state_connecting_message","Playback paused. Press play whenever you're ready.":"state_paused_message","Connected to the RF983 public audio stream.":"state_connected_message","The stream is buffering. We'll reconnect if data does not return.":"state_buffering_message","The stream has stalled. Preparing to reconnect…":"state_stalled_message","Network restored. Reconnecting to RF983…":"state_restored_message"};
   let mediaSession = null;
   const playerController = window.RF983Player.create({
     audio,
     onState(state) {
-      if (state === "connecting") playLabel.textContent = "CONNECTING";
-      if (state === "reconnecting") playLabel.textContent = "RECONNECTING";
-      if (state === "buffering") playLabel.textContent = "BUFFERING";
-      if (state === "offline") playLabel.textContent = "WAITING FOR NETWORK";
-      if (state === "unavailable") playLabel.textContent = "RETRY PAUSED";
-      if (state === "paused") playLabel.textContent = "STREAM PAUSED";
-      if (state === "blocked") playLabel.textContent = "PRESS PLAY TO RESUME";
+      if (state === "connecting") setLocalizedText(playLabel, "player_connecting");
+      if (state === "reconnecting") setLocalizedText(playLabel, "player_reconnecting");
+      if (state === "buffering") setLocalizedText(playLabel, "player_buffering");
+      if (state === "offline") setLocalizedText(playLabel, "player_waiting_network");
+      if (state === "unavailable") setLocalizedText(playLabel, "player_retry_paused");
+      if (state === "paused") setLocalizedText(playLabel, "player_paused");
+      if (state === "blocked") setLocalizedText(playLabel, "player_resume");
       if (mediaSession) mediaSession.update(title.textContent, state === "connected" ? "playing" : state === "paused" ? "paused" : "none");
     },
     onMessage(text) {
-      message.textContent = text;
+      const key = playerMessageKeys[text];
+      if (key) setLocalizedText(message, key);
+      else { message.removeAttribute("data-i18n"); message.textContent = text; }
     }
   });
 
@@ -72,12 +80,12 @@
   if (streamUrl && validStreamUrl(streamUrl)) {
     audio.src = streamUrl;
     play.disabled = false;
-    playLabel.textContent = "LISTEN LIVE";
-    message.textContent = "The public stream is configured. Press play to listen.";
+    setLocalizedText(playLabel, "player_listen_live");
+    setLocalizedText(message, "message_stream_ready");
   } else {
     play.disabled = true;
-    playLabel.textContent = "STREAM NOT CONFIGURED";
-    message.textContent = "The public stream address has not been configured yet.";
+    setLocalizedText(playLabel, "player_not_configured");
+    setLocalizedText(message, "message_stream_missing");
   }
 
   function requestController(externalSignal) {
@@ -181,17 +189,19 @@
     playerController.onPlaying();
     play.disabled = false;
     play.querySelector("span").textContent = "Ⅱ";
-    play.setAttribute("aria-label", "Pause RF983 Radio");
-    playLabel.textContent = "YOU'RE LISTENING";
-    message.textContent = "Connected to the RF983 public audio stream.";
+    play.setAttribute("data-i18n-aria", "player_pause_aria");
+    play.setAttribute("aria-label", i18n.t("player_pause_aria"));
+    setLocalizedText(playLabel, "player_connected_label");
+    setLocalizedText(message, "message_connected");
   });
   audio.addEventListener("pause", () => {
     play.disabled = false;
     play.querySelector("span").textContent = "▶";
-    play.setAttribute("aria-label", "Play RF983 Radio");
+    play.setAttribute("data-i18n-aria", "player_play_aria");
+    play.setAttribute("aria-label", i18n.t("player_play_aria"));
     if (streamUrl) {
-      playLabel.textContent = "STREAM PAUSED";
-      message.textContent = "Press play whenever you're ready.";
+      setLocalizedText(playLabel, "player_paused");
+      setLocalizedText(message, "message_pause");
     }
   });
   audio.addEventListener("waiting", () => playerController.onWaiting());
