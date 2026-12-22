@@ -6,7 +6,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 app = (ROOT / "app.js").read_text(encoding="utf-8")
-config = (ROOT / "config.js").read_text(encoding="utf-8")\ni18n = (ROOT / "i18n.js").read_text(encoding="utf-8")
+config = (ROOT / "config.js").read_text(encoding="utf-8")
+i18n = (ROOT / "i18n.js").read_text(encoding="utf-8")
 css = (ROOT / "styles.css").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 deployment_doc = (ROOT / "docs" / "self-hosted-deployment.md").read_text(encoding="utf-8")
