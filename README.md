@@ -111,3 +111,15 @@ The website includes a separate visitor-controlled RF983 introduction preview at
 ## Offline website readiness check
 
 The listener area includes a browser-local offline readiness check. It asks the active service worker which versioned shell assets are actually present in the RF983 cache and confirms whether the offline fallback page is saved. It reports unsupported browsers, insecure contexts, incomplete caches and successful shell caching separately. The check sends no listener or device data to a server. A complete shell means only that the website interface can reopen offline; it does not make the live stream, station status, programme schedule or Malayalam news available without internet. The station introduction MP3 and live audio are intentionally not precached.
+
+
+## Listener experience updates
+
+The public player includes a visitor-controlled volume slider (default 80%) that
+adjusts the single live audio element. It does not create a second player or
+change the configured stream. The main website interface supports English and
+Malayalam through a visible language switch; it updates the document language,
+page title and description as well as translated interface copy. Programme and
+now-playing titles remain in their source language, and the news feed remains
+a separate Malayalam-only public feed. The language choice is page-local and
+is not stored or transmitted.
