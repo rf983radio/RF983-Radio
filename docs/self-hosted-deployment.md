@@ -113,4 +113,6 @@ hosted website or CDN platform to deploy this site.
 ## Offline shell diagnostics
 
 Deploy `offline-readiness.js` alongside the existing website assets and include it in the service-worker shell cache. The browser panel verifies the installed shell cache through a local service-worker message; it does not fetch or persist stream audio or API data. Keep the offline boundary visible: only the website shell and offline fallback are expected to work without a network connection.
-\n\nThe English/Malayalam interface module `i18n.js` is a local static asset. Include it in the deployed directory and the versioned service-worker shell.\n
+
+
+The English/Malayalam interface module `i18n.js` is a local static asset. Include it in the deployed directory and the versioned service-worker shell.
