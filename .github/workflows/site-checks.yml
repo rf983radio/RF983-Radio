@@ -23,7 +23,9 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
-          node --check config.js\n          node --check i18n.js\n          node --check tests/i18n.test.cjs
+          node --check config.js
+          node --check i18n.js
+          node --check tests/i18n.test.cjs
           node --check public-endpoint-validation.js
           node --check intro-player.js
           node --check player-controller.js
@@ -37,7 +39,9 @@ jobs:
           node --check tests/player-controller.test.cjs
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
-      - name: Test bilingual interface translations\n        run: node --test tests/i18n.test.cjs\n      - name: Test public endpoint validation
+      - name: Test bilingual interface translations
+        run: node --test tests/i18n.test.cjs
+      - name: Test public endpoint validation
         run: node --test tests/public-endpoint-validation.test.cjs
       - name: Test service-worker offline shell status
         run: node --test tests/service-worker.test.cjs
