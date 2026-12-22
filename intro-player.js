@@ -10,13 +10,23 @@
   audio.preload = "none";
   audio.loop = false;
   let loading = false;
+  function setLocalized(node, key) {
+    node.setAttribute("data-i18n", key);
+    const controller = window.RF983I18nController;
+    node.textContent = controller ? controller.t(key) : key;
+  }
+  function setIntroAria(key) {
+    button.setAttribute("data-i18n-aria", key);
+    const controller = window.RF983I18nController;
+    button.setAttribute("aria-label", controller ? controller.t(key) : key);
+  }
 
-  function setPaused(messageText) {
-    label.textContent = "PLAY INTRO";
+  function setPaused(messageKey) {
+    setLocalized(label, "intro_play");
     button.querySelector("span").textContent = "▶";
     button.setAttribute("aria-pressed", "false");
-    button.setAttribute("aria-label", "Play RF983 intro");
-    if (messageText) message.textContent = messageText;
+    setIntroAria("intro_play_aria");
+    if (messageKey) setLocalized(message, messageKey);
   }
 
   button.addEventListener("click", async () => {
@@ -28,11 +38,11 @@
 
     loading = true;
     button.disabled = true;
-    message.textContent = "Loading the RF983 introduction…";
+    setLocalized(message, "intro_loading");
     try {
       await audio.play();
     } catch {
-      setPaused("The intro could not be played. Check your connection and try again.");
+      setPaused("intro_error");
     } finally {
       loading = false;
       button.disabled = false;
@@ -40,14 +50,14 @@
   });
 
   audio.addEventListener("playing", () => {
-    label.textContent = "PAUSE INTRO";
+    setLocalized(label, "intro_pause");
     button.querySelector("span").textContent = "Ⅱ";
     button.setAttribute("aria-pressed", "true");
-    button.setAttribute("aria-label", "Pause RF983 intro");
-    message.textContent = "Playing the RF983 station introduction. The live radio service is not started.";
+    setIntroAria("intro_pause_aria");
+    setLocalized(message, "intro_playing");
   });
-  audio.addEventListener("pause", () => setPaused("Intro paused. Press play to continue."));
-  audio.addEventListener("ended", () => setPaused("Intro finished. Press play to listen again."));
-  audio.addEventListener("error", () => setPaused("The intro could not be loaded. Please try again."));
+  audio.addEventListener("pause", () => setPaused("intro_paused"));
+  audio.addEventListener("ended", () => setPaused("intro_finished"));
+  audio.addEventListener("error", () => setPaused("intro_error"));
   window.addEventListener("pagehide", () => audio.pause());
 })();
