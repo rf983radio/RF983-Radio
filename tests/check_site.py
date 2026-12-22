@@ -29,7 +29,7 @@ require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public e
 endpoint_validation = (ROOT / "public-endpoint-validation.js").read_text(encoding="utf-8")
 worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 require('public-endpoint-validation.js' in html and html.index('src="public-endpoint-validation.js"') < html.index('src="app.js"'), "strict public endpoint validator loads before application code")
-require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v7' in worker, "service worker v7 caches the endpoint validator")
+require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v8' in worker, "service worker v7 caches the endpoint validator")
 require("isPublicStreamUrl" in endpoint_validation and 'url.pathname !== "/stream"' in endpoint_validation, "runtime stream config requires the canonical HTTPS listener mount")
 require("isPublicApiBaseUrl" in endpoint_validation and 'url.pathname !== "/"' in endpoint_validation, "runtime API config is origin-only")
 require("validStreamUrl(streamUrl)" in app and "validApiBaseUrl(apiBaseUrl)" in app and "validHttpUrl" not in app, "player and public API reject invalid endpoint configuration")
@@ -101,7 +101,7 @@ required_deployment_assets = {
     "index.html", "app.js", "config.js", "public-endpoint-validation.js",
     "player-controller.js", "media-session.js", "listener-diagnostics.js",
     "offline-readiness.js", "public-poller.js", "public-feed-cache.js",
-    "intro-player.js", "styles.css", "favicon.svg", "app-icon.svg",
+    "intro-player.js", "i18n.js", "styles.css", "favicon.svg", "app-icon.svg",
     "manifest.webmanifest", "sw.js", "offline.html", "media",
 }
 require(required_deployment_assets.issubset(copy_sources),
@@ -133,7 +133,7 @@ require('credentials' not in media_session and 'fetch(' not in media_session, "M
 
 feed_cache = (ROOT / "public-feed-cache.js").read_text(encoding="utf-8")
 require('public-feed-cache.js' in html and html.index('src="public-feed-cache.js"') < html.index('src="app.js"'), "bounded public feed cache loads before app code")
-require('"./public-feed-cache.js"' in worker and 'rf983-shell-v7' in worker, "service worker v7 precaches the feed continuity module")
+require('"./public-feed-cache.js"' in worker and 'rf983-shell-v8' in worker, "service worker v7 precaches the feed continuity module")
 require("publicFeedCache.remember(endpoint, payload.items)" in app and "publicFeedCache.read(endpoint)" in app, "successful public feeds are retained for transient outage continuity")
 require('className = "feed-stale"' in app and "last successfully loaded information" in app, "retained feed data is visibly labelled as stale")
 require("new Map()" in feed_cache and "localStorage" not in feed_cache and "indexedDB" not in feed_cache, "feed continuity is bounded to private in-memory browser state")
@@ -151,13 +151,13 @@ require(intro_asset.is_file() and intro_asset.stat().st_size > 100000, "station 
 require('new Audio("./media/rf983-intro.mp3")' in intro_player, "intro preview uses the local same-origin MP3 asset")
 require('audio.loop = false' in intro_player and "audio.play()" in intro_player and "audio.pause()" in intro_player, "intro preview supports one-time play and pause without looping")
 require('autoplay' not in intro_player.lower() and 'audio.autoplay' not in intro_player, "intro preview never autoplays")
-require('"./intro-player.js"' in worker and 'rf983-shell-v7' in worker, "service worker caches the intro player code in the new shell version")
+require('"./intro-player.js"' in worker and 'rf983-shell-v8' in worker, "service worker caches the intro player code in the new shell version")
 require('media/rf983-intro.mp3' in readme and 'does not autoplay or loop' in readme, "README documents the visitor-controlled intro preview")
 
 offline_readiness = (ROOT / "offline-readiness.js").read_text(encoding="utf-8")
 require('offline-readiness.js' in html and html.index('src="offline-readiness.js"') < html.index('src="app.js"'), "offline shell readiness module loads before application initialization")
 require('"RF983_GET_CACHE_STATUS"' in worker and '"RF983_CACHE_STATUS"' in worker, "service worker exposes a read-only local shell-cache status message")
-require('"./offline-readiness.js"' in worker and "rf983-shell-v7" in worker, "service worker v7 precaches the offline readiness module")
+require('"./offline-readiness.js"' in worker and "rf983-shell-v8" in worker, "service worker v7 precaches the offline readiness module")
 require("cachedCount" in worker and "requiredCount" in worker and "offlineFallback" in worker, "service worker reports exact cached shell coverage and offline fallback presence")
 require("MessageChannel" in offline_readiness and "postMessage" in offline_readiness, "offline readiness asks the active worker for local cache evidence")
 require("navigator.onLine" in offline_readiness and "controllerchange" in offline_readiness, "offline readiness refreshes on network and service-worker control changes")
@@ -166,3 +166,8 @@ require("live radio" in offline_readiness.lower() and "still need the internet" 
 require("Offline website readiness check" in readme and "live audio are intentionally not precached" in readme, "README documents offline readiness boundaries")
 require("offline-readiness.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment guide includes the offline readiness module")
 print("RF983 offline shell readiness contract checks passed.")
+
+require('id="radio-volume"' in html and 'id="radio-volume-value"' in html and "audio.volume = level / 100" in app, "accessible visitor-controlled volume slider adjusts the single public audio element")
+require('id="language-toggle"' in html and 'src="i18n.js"' in html and "i18n.toggle()" in app, "English and Malayalam interface switch is wired before application startup")
+require('"ml":' in i18n and '"en":' in i18n and "doc.documentElement.lang = language" in i18n, "bilingual interface updates page language and provides English/Malayalam copy")
+require('data-i18n="news_empty"' in html and '"/api/public/news"' in app, "Malayalam news remains a dedicated public feed while the interface language changes")
