@@ -6,7 +6,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 app = (ROOT / "app.js").read_text(encoding="utf-8")
-config = (ROOT / "config.js").read_text(encoding="utf-8")
+config = (ROOT / "config.js").read_text(encoding="utf-8")\ni18n = (ROOT / "i18n.js").read_text(encoding="utf-8")
 css = (ROOT / "styles.css").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 deployment_doc = (ROOT / "docs" / "self-hosted-deployment.md").read_text(encoding="utf-8")
@@ -169,5 +169,5 @@ print("RF983 offline shell readiness contract checks passed.")
 
 require('id="radio-volume"' in html and 'id="radio-volume-value"' in html and "audio.volume = level / 100" in app, "accessible visitor-controlled volume slider adjusts the single public audio element")
 require('id="language-toggle"' in html and 'src="i18n.js"' in html and "i18n.toggle()" in app, "English and Malayalam interface switch is wired before application startup")
-require('"ml":' in i18n and '"en":' in i18n and "doc.documentElement.lang = language" in i18n, "bilingual interface updates page language and provides English/Malayalam copy")
+require("ml: {" in i18n and "en: {" in i18n and "doc.documentElement.lang = language" in i18n, "bilingual interface updates page language and provides English/Malayalam copy")
 require('data-i18n="news_empty"' in html and '"/api/public/news"' in app, "Malayalam news remains a dedicated public feed while the interface language changes")
