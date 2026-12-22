@@ -24,6 +24,8 @@ jobs:
         run: |
           node --check app.js
           node --check config.js
+          node --check public-endpoint-validation.js
+          node --check intro-player.js
           node --check player-controller.js
           node --check media-session.js
           node --check listener-diagnostics.js
@@ -35,6 +37,8 @@ jobs:
           node --check tests/player-controller.test.cjs
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
+      - name: Test public endpoint validation
+        run: node --test tests/public-endpoint-validation.test.cjs
       - name: Test service-worker offline shell status
         run: node --test tests/service-worker.test.cjs
       - name: Test Media Session integration
