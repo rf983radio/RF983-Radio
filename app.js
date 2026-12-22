@@ -1,7 +1,10 @@
 (() => {
   "use strict";
 
-  const config = window.RF983_CONFIG || {};\n  const i18n = window.RF983I18n.create(document);\n  i18n.apply();\n  const languageToggle = document.getElementById("language-toggle");
+  const config = window.RF983_CONFIG || {};
+  const i18n = window.RF983I18n.create(document);
+  i18n.apply();
+  const languageToggle = document.getElementById("language-toggle");
   const audio = document.getElementById("radio-audio");
   const play = document.getElementById("play-button");
   const playLabel = document.getElementById("play-label");
@@ -11,7 +14,17 @@
   const stationState = document.getElementById("station-state");
   const onAir = document.getElementById("on-air-indicator");
   const menu = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".nav");\n  const volume = document.getElementById("radio-volume");\n  const volumeValue = document.getElementById("radio-volume-value");\n  audio.volume = 0.8;\n  volume.addEventListener("input", () => {\n    const level = Math.max(0, Math.min(100, Number(volume.value) || 0));\n    audio.volume = level / 100;\n    volumeValue.value = level + "%";\n    volumeValue.textContent = level + "%";\n  });\n  languageToggle.addEventListener("click", () => i18n.toggle());
+  const nav = document.querySelector(".nav");
+  const volume = document.getElementById("radio-volume");
+  const volumeValue = document.getElementById("radio-volume-value");
+  audio.volume = 0.8;
+  volume.addEventListener("input", () => {
+    const level = Math.max(0, Math.min(100, Number(volume.value) || 0));
+    audio.volume = level / 100;
+    volumeValue.value = level + "%";
+    volumeValue.textContent = level + "%";
+  });
+  languageToggle.addEventListener("click", () => i18n.toggle());
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -286,11 +299,13 @@
 
   menu.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
-    menu.setAttribute("aria-expanded", String(open));\n    menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   });
   nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
     nav.classList.remove("open");
-    menu.setAttribute("aria-expanded", "false");\n    menu.setAttribute("aria-label", "Open navigation");
+    menu.setAttribute("aria-expanded", "false");
+    menu.setAttribute("aria-label", "Open navigation");
   }));
 
   if (apiBaseUrl) {
