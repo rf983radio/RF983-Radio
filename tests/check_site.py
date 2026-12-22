@@ -9,6 +9,7 @@ app = (ROOT / "app.js").read_text(encoding="utf-8")
 config = (ROOT / "config.js").read_text(encoding="utf-8")
 css = (ROOT / "styles.css").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
+deployment_doc = (ROOT / "docs" / "self-hosted-deployment.md").read_text(encoding="utf-8")
 
 def require(condition, message):
     if not condition:
@@ -91,6 +92,23 @@ require("https://radio.example.invalid/stream" in readme, "README example uses t
 require("https://radio.example.invalid" in readme, "README example uses the same-origin public API base")
 require("ops/SELF-HOSTED-DEPLOYMENT.md" in readme, "README links to the actual self-hosted deployment guide")
 require("docs/self-hosted-deployment.md" not in readme, "README contains no stale deployment-guide path")
+
+# The documented self-hosted copy command must include every local runtime asset.
+copy_line = next((line for line in deployment_doc.splitlines()
+                  if line.startswith("sudo cp -a ")), "")
+copy_sources = set(copy_line.split()[3:-1]) if copy_line else set()
+required_deployment_assets = {
+    "index.html", "app.js", "config.js", "public-endpoint-validation.js",
+    "player-controller.js", "media-session.js", "listener-diagnostics.js",
+    "offline-readiness.js", "public-poller.js", "public-feed-cache.js",
+    "intro-player.js", "styles.css", "favicon.svg", "app-icon.svg",
+    "manifest.webmanifest", "sw.js", "offline.html", "media",
+}
+require(required_deployment_assets.issubset(copy_sources),
+        "self-hosted copy command includes every HTML, PWA and runtime asset")
+require("media/rf983-intro.mp3" in deployment_doc and "media" in copy_sources,
+        "self-hosted deployment recursively copies the visitor-controlled intro audio asset")
+
 
 require('public-poller.js' in html, "visibility-aware public poller is loaded before app code")
 require("public-poller.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public polling controller")
