@@ -3,6 +3,7 @@
 
   const config = window.RF983_CONFIG || {};
   const i18n = window.RF983I18n.create(document);
+  window.RF983I18nController = i18n;
   i18n.apply();
   const languageToggle = document.getElementById("language-toggle");
   function setLocalizedText(node, key) {
