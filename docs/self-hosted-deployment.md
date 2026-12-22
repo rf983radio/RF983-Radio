@@ -18,7 +18,7 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
+sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
 
 The `media/` directory is copied recursively and includes the visitor-controlled
 `media/rf983-intro.mp3` preview asset. The introduction is not part of live
