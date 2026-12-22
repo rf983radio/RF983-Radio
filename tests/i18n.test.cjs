@@ -1,6 +1,8 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
 const {create}=require("../i18n.js");
 function fakeDocument(){
  const nodes=[
@@ -28,4 +30,25 @@ test("rejects unsupported languages and switches back to English",()=>{
  const doc=fakeDocument(),i18n=create(doc);i18n.setLanguage("ml");
  assert.equal(i18n.setLanguage("fr"),"ml");assert.equal(i18n.t("nav_about"),"ഞങ്ങളെക്കുറിച്ച്");
  assert.equal(i18n.toggle(),"en");assert.equal(doc.documentElement.lang,"en");
+});
+
+test("every published interface key has English and Malayalam copy",()=>{
+ const {messages}=require("../i18n.js");
+ assert.deepEqual(Object.keys(messages.en).sort(),Object.keys(messages.ml).sort());
+ for(const [key,value] of Object.entries(messages.ml)) assert.ok(value && value!==key, "missing Malayalam translation: "+key);
+});
+test("extended listener, schedule and news copy is available in Malayalam",()=>{
+ const {messages}=require("../i18n.js");
+ for(const key of ["schedule_intro","schedule_footnote","news_intro","news_footnote","music_description","community_description","updates_description","back_to_top","player_connecting","status_unavailable","intro_playing","intro_pause","intro_play_aria","intro_pause_aria"]) assert.ok(messages.ml[key], "missing "+key);
+});
+
+test("every HTML translation and accessible-label key exists in both languages",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+ const {messages}=require("../i18n.js");
+ const textKeys=[...html.matchAll(/data-i18n="([^"]+)"/g)].map(match=>match[1]);
+ const ariaKeys=[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map(match=>match[1]);
+ for(const key of [...textKeys,...ariaKeys]) {
+  assert.ok(messages.en[key], "missing English copy: "+key);
+  assert.ok(messages.ml[key], "missing Malayalam copy: "+key);
+ }
 });
