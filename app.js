@@ -38,6 +38,7 @@
   const pollMs = Number.isFinite(Number(config.statusPollMs))
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
   const publicFeedCache = window.RF983PublicFeedCache.create();
+  const publicFeedValidation = window.RF983PublicFeedValidation;
 
   const stationStateKeys = { "LIVE STATUS NOT CONNECTED":"status_not_connected", "STATUS CONFIGURATION INVALID":"status_invalid", "ON AIR":"status_on_air", "STREAM UNVERIFIED":"status_unverified", "CURRENTLY OFF AIR":"status_off_air", "LIVE STATUS UNAVAILABLE":"status_unavailable" };
   function setStationState(value, online = false) {
@@ -284,10 +285,18 @@
         signal: controller.signal
       });
       if (!response.ok) throw new Error("public feed request failed");
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
+        throw new Error("public feed response is not JSON");
+      }
       const payload = await response.json();
-      if (!payload || !Array.isArray(payload.items)) throw new Error("invalid public feed");
-      publicFeedCache.remember(endpoint, payload.items);
-      renderPublicItems(target, payload.items, emptyMessage, kind);
+      if (!publicFeedValidation || typeof publicFeedValidation.validate !== "function") {
+        throw new Error("public feed validator is unavailable");
+      }
+      const checked = publicFeedValidation.validate(payload, kind === "news" ? "news" : "programme");
+      if (!checked.ok) throw new Error("public feed does not match its contract");
+      publicFeedCache.remember(endpoint, checked.items);
+      renderPublicItems(target, checked.items, emptyMessage, kind);
     } catch {
       const previous = publicFeedCache.read(endpoint);
       renderPublicItems(target, previous ? previous.items : [], previous ? emptyMessage : (kind === "news"
