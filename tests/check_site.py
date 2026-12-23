@@ -20,6 +20,22 @@ def require(condition, message):
 
 require(html.count("<audio ") == 1, "exactly one public audio element")
 require('id="radio-audio"' in html and 'id="play-button"' in html, "player controls are present")
+require(html.count('<button id="play-button"') == 1, "exactly one custom Play/Pause control exists")
+require(html.count('<input id="radio-volume"') == 1, "exactly one volume slider exists")
+require(html.count('<audio id="radio-audio"') == 1, "the one player is the station's single audio element")
+require(not re.search(r'<audio\b[^>]*\b(?:autoplay|loop)(?:\s|=|>)', html, re.IGNORECASE), "the station audio element neither autoplays nor loops")
+require(app.count('play.addEventListener("click"') == 1 and app.count('volume.addEventListener("input"') == 1, "one Play/Pause handler and one volume handler control the shared audio element")
+require("audio.volume = level / 100" in app and "playerController.play()" in app and "playerController.pause()" in app, "the visible controls operate the shared station audio element")
+
+# The restored multi-section listener experience must remain present around
+# the single player; navigation targets must resolve to real page sections.
+required_sections = {"home", "listen", "about", "sound", "schedule", "news", "updates"}
+section_ids = set(re.findall(r'<(?:main|section)\b[^>]*\bid="([^"]+)"', html, re.IGNORECASE))
+require(required_sections.issubset(section_ids), "the complete multi-section RF983 listener layout remains available")
+nav_markup = re.search(r'<nav\b[^>]*>.*?</nav>', html, re.IGNORECASE | re.DOTALL)
+nav_targets = set(re.findall(r'href="#([^"]+)"', nav_markup.group(0))) if nav_markup else set()
+require({"listen", "schedule", "news", "about", "sound"}.issubset(nav_targets), "primary navigation links to the restored listener sections")
+require(nav_targets.issubset(section_ids), "every in-page navigation link resolves to an existing section")
 require('id="station-state"' in html and 'id="track-detail"' in html, "live metadata targets are present")
 require('src="config.js"' in html and html.index('src="config.js"') < html.index('src="player-controller.js"') < html.index('src="app.js"'), "public config and player controller load before app code")
 require(r"\n" not in html, "HTML contains no escaped newline artifacts")
