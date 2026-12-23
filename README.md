@@ -10,6 +10,10 @@ RF983 RADIO is intended to run directly from RF983-controlled infrastructure. Th
 
 For a same-origin deployment, set `streamUrl` to `https://YOUR-OWN-HOST/stream` and `apiBaseUrl` to `https://YOUR-OWN-HOST` in `config.js`. Do not add an external CDN, tunnel, hosted website platform or remote analytics script. See `ops/SELF-HOSTED-DEPLOYMENT.md` in Broadcast-Engine for the deployment checklist.
 
+## 26 December 2026 launch cutover
+
+Use [the launch cutover runbook](docs/launch-cutover-2026-12-26.md) to verify the real self-hosted website, listener and API endpoints, rehearse the public player, and execute the fail-closed release gates. A passing website CI run alone is not launch approval.
+
 ## Preview locally
 
 Open `index.html` in a browser or serve this directory with any static web server.
