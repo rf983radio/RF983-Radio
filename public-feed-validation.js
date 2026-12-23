@@ -188,5 +188,37 @@
     return { ok: true, items: payload.items.slice(), reason: "feed matches the public contract" };
   }
 
-  return { validate };
+  function validatePair(programmes, news) {
+    if (!Array.isArray(programmes) || !Array.isArray(news)) {
+      return { ok: false, reason: "programme and news collections must both be arrays" };
+    }
+    const programmeIntervals = [];
+    for (const item of programmes) {
+      if (!item || typeof item !== "object") {
+        return { ok: false, reason: "programme collection contains an invalid item" };
+      }
+      const start = timestamp(item.start_at), end = timestamp(item.end_at);
+      if (start === null || end === null || end <= start) {
+        return { ok: false, reason: "programme collection contains an invalid interval" };
+      }
+      programmeIntervals.push({ start, end });
+    }
+    for (const item of news) {
+      if (!item || typeof item !== "object") {
+        return { ok: false, reason: "news collection contains an invalid item" };
+      }
+      const start = timestamp(item.start_at), end = timestamp(item.end_at);
+      if (start === null || end === null || end <= start) {
+        return { ok: false, reason: "news collection contains an invalid interval" };
+      }
+      for (const programme of programmeIntervals) {
+        if (programme.start < end && start < programme.end) {
+          return { ok: false, reason: "a public programme overlaps a Malayalam news bulletin" };
+        }
+      }
+    }
+    return { ok: true, reason: "public programme and news intervals do not overlap" };
+  }
+
+  return { validate, validatePair };
 });
