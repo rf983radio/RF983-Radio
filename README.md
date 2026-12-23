@@ -65,7 +65,11 @@ When `apiBaseUrl` is configured, the site reads only the read-only public
 a rolling seven-day window, displays times in Asia/Kolkata, and refreshes the
 content at a bounded interval. Empty and unavailable states are shown without
 inventing programmes or news. News is limited by the engine to enabled
-Malayalam (`ml`) schedule entries. The site displays schedule metadata only;
+Malayalam (`ml`) schedule entries. The browser independently rejects news
+feeds that omit any station-local half-hour slot, use a timezone other than
+`Asia/Kolkata`, publish a bulletin off the :00/:30 grid, duplicate a slot, or
+declare a duration other than exactly 600 seconds. An empty news feed is not
+accepted as a complete seven-day schedule. The site displays schedule metadata only;
 it does not publish articles or verify editorial content.
 
 ## Current boundaries
