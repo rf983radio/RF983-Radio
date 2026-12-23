@@ -140,6 +140,10 @@
         signal: controller.signal
       });
       if (!response.ok) throw new Error("status request failed");
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
+        throw new Error("status response is not JSON");
+      }
       const payload = await response.json();
       const statusValidation = window.RF983PublicStatusValidation;
       if (!statusValidation || typeof statusValidation.validate !== "function") {
