@@ -25,7 +25,6 @@ Edit `config.js` after the real endpoints are deployed and independently tested:
 - `streamUrl`: public listener URL for the single Icecast mount.
 - `apiBaseUrl`: public base URL of the Broadcast-Engine control API, with no trailing slash. The website reads only the unauthenticated `GET /api/live` endpoint.
 - `statusPollMs`: public status refresh interval, clamped between 5 and 60 seconds.
-- `contentPollMs`: programme/news refresh interval, clamped between 1 and 15 minutes.
 
 Example shape (replace with real public URLs only):
 
@@ -41,7 +40,7 @@ The example hostname is a placeholder, not a working RF983 endpoint. Never put I
 
 ## Installable website and offline shell
 
-The public site includes a progressive web app manifest and an optional browser install prompt. On supported browsers, use the Install app control when it appears; on iOS, use the browser Share menu and choose Add to Home Screen. A service worker keeps the static website shell available after a successful first visit. It never caches `/api/` responses or audio requests. Offline mode is only the website shell: live audio, live status, schedule and news still require a working internet connection and deployed endpoints. The service worker requires HTTPS (or localhost) and does not activate when opening the HTML directly as a file. A new worker requests activation only after every required shell asset has been precached successfully; if any required asset fails, it deletes only its incomplete versioned cache and leaves the currently active worker in place.
+The public site includes a progressive web app manifest. Use the browser's native install or Add to Home Screen command when available; the RF983 page itself has no separate install control. A service worker keeps the static website shell available after a successful first visit. It never caches `/api/` responses or audio requests. Offline mode is only the website shell: live audio, live status, schedule and news still require a working internet connection and deployed endpoints. The service worker requires HTTPS (or localhost) and does not activate when opening the HTML directly as a file. A new worker requests activation only after every required shell asset has been precached successfully; if any required asset fails, it deletes only its incomplete versioned cache and leaves the currently active worker in place.
 
 ## Public player behavior
 
@@ -58,26 +57,13 @@ The public site includes a progressive web app manifest and an optional browser 
 
 The reconnection controller is dependency-free and tested with Node's built-in test runner. See the Listener Reconnection guide in docs/listener-reconnection.md.
 
-## Public schedule and Malayalam news
+## Broadcast programming
 
-When `apiBaseUrl` is configured, the site reads only the read-only public
-`GET /api/public/schedule` and `GET /api/public/news` endpoints. It requests
-a rolling seven-day window, displays times in Asia/Kolkata, and refreshes the
-content at a bounded interval. Empty and unavailable states are shown without
-inventing programmes or news. News is limited by the engine to enabled
-Malayalam (`ml`) schedule entries. The browser independently rejects news
-feeds that omit any station-local half-hour slot, use a timezone other than
-`Asia/Kolkata`, publish a bulletin off the :00/:30 grid, duplicate a slot, or
-declare a duration other than exactly 600 seconds. An empty news feed is not
-accepted as a complete seven-day schedule. After both fresh feeds validate, the
-browser also rejects any programme interval that overlaps a Malayalam news
-bulletin; if the pair is inconsistent, neither feed is retained or displayed
-as current. The site displays schedule metadata only;
-it does not publish articles or verify editorial content.
+RF983's Broadcast Engine owns the station schedule and Malayalam news cadence. The public website is intentionally a single-player surface: it requests only the public `GET /api/live` status endpoint and the one configured audio stream. It does not render programme/news feeds or create a separate news experience. Operational acceptance validates the public schedule and Malayalam news APIs independently; editorial approval, rights clearance and actual bulletin audio verification remain separate launch requirements.
 
 ## Current boundaries
 
-No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API or publish news content. The public programme and news panels remain empty until the engine has enabled schedule entries and the public API is deployed. An approved editorial source and human review are still required before any news bulletin is scheduled.
+No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API, fetch programme/news feeds or publish news content. The Broadcast Engine and launch acceptance process remain responsible for schedule/news feed integrity. An approved editorial source and human review are still required before any news bulletin is scheduled.
 
 ## Design and accessibility
 

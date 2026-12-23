@@ -5,7 +5,6 @@
   const i18n = window.RF983I18n.create(document);
   window.RF983I18nController = i18n;
   i18n.apply();
-  const languageToggle = document.getElementById("language-toggle");
   function setLocalizedText(node, key) {
     node.setAttribute("data-i18n", key);
     node.textContent = i18n.t(key);
@@ -29,16 +28,6 @@
     volumeValue.value = level + "%";
     volumeValue.textContent = level + "%";
   });
-  languageToggle.addEventListener("click", () => {
-    i18n.toggle();
-    // Reformat retained feed timestamps immediately when the interface language changes.
-    const schedule = publicFeedCache.read("/api/public/schedule");
-    const news = publicFeedCache.read("/api/public/news");
-    if (schedule) renderPublicItems(document.getElementById("programme-list"), schedule.items,
-      "feed_empty_schedule", "schedule", publicFeedStale.schedule);
-    if (news) renderPublicItems(document.getElementById("news-list"), news.items,
-      "feed_empty_news", "news", publicFeedStale.news);
-  });
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -46,12 +35,7 @@
   const apiBaseUrl = typeof config.apiBaseUrl === "string" ? config.apiBaseUrl.trim().replace(/\/$/, "") : "";
   const pollMs = Number.isFinite(Number(config.statusPollMs))
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
-  const publicFeedCache = window.RF983PublicFeedCache.create();
-  const publicFeedStale = { schedule: false, news: false };
-  const publicFeedFresh = { schedule: false, news: false };
   const stationTimeFormatter = window.RF983StationTime;
-  const publicFeedValidation = window.RF983PublicFeedValidation;
-  const publicFeedView = window.RF983PublicFeedView.create(document);
 
   const stationStateKeys = { "LIVE STATUS NOT CONNECTED":"status_not_connected", "STATUS CONFIGURATION INVALID":"status_invalid", "ON AIR":"status_on_air", "STREAM UNVERIFIED":"status_unverified", "CURRENTLY OFF AIR":"status_off_air", "LIVE STATUS UNAVAILABLE":"status_unavailable" };
   function setStationState(value, online = false) {
@@ -243,97 +227,6 @@
   window.addEventListener("online", () => playerController.onOnline());
 
 
-  function stationWindow() {
-    const start = new Date();
-    const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
-    return "from=" + encodeURIComponent(start.toISOString().replace("Z", "+00:00")) +
-      "&to=" + encodeURIComponent(end.toISOString().replace("Z", "+00:00"));
-  }
-
-  function stationTime(value) {
-    return stationTimeFormatter.formatScheduleTime(value, i18n.language) || "Time to be confirmed";
-  }
-
-  // Feed DOM uses safe createElement/textContent in public-feed-view.js.
-  function renderPublicItems(target, items, emptyKey, kind, stale = false) {
-    if (kind === "schedule" || kind === "news") publicFeedStale[kind] = Boolean(stale);
-    publicFeedView.render(target, items, {
-      kind, emptyKey, stale, staleKey: "feed_stale",
-      translate: key => i18n.t(key),
-      formatTime: stationTime
-    });
-  }
-
-  async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
-    const target = document.getElementById(targetId);
-    if (!apiBaseUrl || !validApiBaseUrl(apiBaseUrl)) {
-      publicFeedFresh[kind === "news" ? "news" : "schedule"] = false;
-      renderPublicItems(target, [], kind === "news" ? "feed_not_configured_news" : "feed_not_configured_schedule", kind);
-      return;
-    }
-    const previous = publicFeedCache.read(endpoint);
-    if (previous) target.setAttribute("aria-busy", "true");
-    else publicFeedView.loading(target, kind === "news" ? "feed_loading_news" : "feed_loading_schedule", key => i18n.t(key));
-    const request = requestController(signal);
-    const controller = request.controller;
-    const timeout = window.setTimeout(() => controller.abort(), 6000);
-    try {
-      const response = await fetch(apiBaseUrl + endpoint + "?" + stationWindow(), {
-        method: "GET",
-        headers: { "Accept": "application/json" },
-        cache: "no-store",
-        credentials: "omit",
-        signal: controller.signal
-      });
-      if (!response.ok) throw new Error("public feed request failed");
-      const contentType = response.headers.get("Content-Type") || "";
-      if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
-        throw new Error("public feed response is not JSON");
-      }
-      const payload = await response.json();
-      if (!publicFeedValidation || typeof publicFeedValidation.validate !== "function") {
-        throw new Error("public feed validator is unavailable");
-      }
-      const checked = publicFeedValidation.validate(payload, kind === "news" ? "news" : "programme");
-      if (!checked.ok) throw new Error("public feed does not match its contract");
-      publicFeedCache.remember(endpoint, checked.items);
-      publicFeedFresh[kind === "news" ? "news" : "schedule"] = true;
-      renderPublicItems(target, checked.items, emptyMessage, kind);
-    } catch {
-      publicFeedFresh[kind === "news" ? "news" : "schedule"] = false;
-      const cached = publicFeedCache.read(endpoint);
-      renderPublicItems(target, cached ? cached.items : [], cached ? emptyMessage :
-        (kind === "news" ? "feed_unavailable_news" : "feed_unavailable_schedule"), kind, Boolean(cached));
-    } finally {
-      window.clearTimeout(timeout);
-      request.cleanup();
-    }
-  }
-
-  async function refreshPublicCollections(signal) {
-    await Promise.all([
-      loadPublicCollection("/api/public/schedule", "programme-list",
-        "feed_empty_schedule", "schedule", signal),
-      loadPublicCollection("/api/public/news", "news-list",
-        "feed_empty_news", "news", signal)
-    ]);
-    if (!publicFeedFresh.schedule || !publicFeedFresh.news ||
-        !publicFeedValidation || typeof publicFeedValidation.validatePair !== "function") return;
-    const schedule = publicFeedCache.read("/api/public/schedule");
-    const news = publicFeedCache.read("/api/public/news");
-    if (!schedule || !news) return;
-    const consistency = publicFeedValidation.validatePair(schedule.items, news.items);
-    if (consistency.ok) return;
-    publicFeedFresh.schedule = false;
-    publicFeedFresh.news = false;
-    publicFeedCache.clear("/api/public/schedule");
-    publicFeedCache.clear("/api/public/news");
-    renderPublicItems(document.getElementById("programme-list"), [],
-      "feed_unavailable_schedule", "schedule");
-    renderPublicItems(document.getElementById("news-list"), [],
-      "feed_unavailable_news", "news");
-  }
-
   function closeNavigation(returnFocus = false) {
     nav.classList.remove("open");
     menu.setAttribute("aria-expanded", "false");
@@ -363,21 +256,9 @@
       intervalMs: pollMs,
       task: refreshPublicStatus
     });
-    const contentPoller = window.RF983PublicPoller.create({
-      intervalMs: Number.isFinite(Number(config.contentPollMs))
-        ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000,
-      task: refreshPublicCollections
-    });
     statusPoller.start();
-    contentPoller.start();
-    window.addEventListener("pagehide", () => {
-      statusPoller.stop();
-      contentPoller.stop();
-    });
-    window.addEventListener("pageshow", () => {
-      statusPoller.start();
-      contentPoller.start();
-    });
+    window.addEventListener("pagehide", () => statusPoller.stop());
+    window.addEventListener("pageshow", () => statusPoller.start());
   } else {
     setStationState("LIVE STATUS NOT CONNECTED");
   }
