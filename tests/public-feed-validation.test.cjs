@@ -12,7 +12,7 @@ vm.runInNewContext(source, {
   exports: commonJsModule.exports,
   Intl, Date, Object, Set, Number, String, RegExp, Math
 });
-const { validate } = commonJsModule.exports;
+const { validate, validatePair } = commonJsModule.exports;
 
 const RANGE_FROM = "2026-12-22T00:00:00+00:00";
 const RANGE_TO = "2026-12-29T00:00:00+00:00";
@@ -64,6 +64,34 @@ function completeNewsItems() {
 function newsFeed(items = completeNewsItems()) {
   return { items, range: { from: RANGE_FROM, to: RANGE_TO } };
 }
+
+test("accepts non-overlapping public programme and news collections", () => {
+  const programmes = [
+    { start_at: "2026-12-22T06:00:00+05:30", end_at: "2026-12-22T06:20:00+05:30" },
+    { start_at: "2026-12-22T06:40:00+05:30", end_at: "2026-12-22T06:50:00+05:30" }
+  ];
+  const news = [
+    { start_at: "2026-12-22T06:30:00+05:30", end_at: "2026-12-22T06:40:00+05:30" }
+  ];
+  assert.equal(validatePair(programmes, news).ok, true);
+});
+
+test("rejects programme and Malayalam news intervals that overlap", () => {
+  const programmes = [
+    { start_at: "2026-12-22T06:35:00+05:30", end_at: "2026-12-22T07:00:00+05:30" }
+  ];
+  const news = [
+    { start_at: "2026-12-22T06:30:00+05:30", end_at: "2026-12-22T06:40:00+05:30" }
+  ];
+  const result = validatePair(programmes, news);
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /overlaps/);
+});
+
+test("rejects malformed public collection intervals during cross-feed validation", () => {
+  assert.equal(validatePair(null, []).ok, false);
+  assert.equal(validatePair([{ start_at: "bad", end_at: "bad" }], []).ok, false);
+});
 
 test("accepts a valid programme feed with IANA-consistent timestamps", () => {
   const result = validate(programmeFeed(), "programme");
