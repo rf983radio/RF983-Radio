@@ -19,15 +19,12 @@ host's static document root:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js public-status-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js public-feed-view.js station-time.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
+sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js public-status-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js public-feed-view.js station-time.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html /var/www/rf983/
 sudo chown -R root:www-data /var/www/rf983
 sudo find /var/www/rf983 -type d -exec chmod 0755 {} \;
 sudo find /var/www/rf983 -type f -exec chmod 0644 {} \;
 ```
 
-The `media/` directory is copied recursively and includes the visitor-controlled
-`media/rf983-intro.mp3` preview asset. The introduction is not part of live
-playout and remains user-initiated in the browser.
 
 Use a controlled source checkout or source archive on the host. Do not install
 a hosted deployment agent or connect a third-party account. Verify the release

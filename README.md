@@ -107,14 +107,10 @@ cache, or any server. A stale snapshot is not proof that a programme is still
 scheduled or that a news bulletin is current; the visible warning is deliberate.
 
 
-## Station introduction preview
-
-The website includes a separate visitor-controlled RF983 introduction preview at `media/rf983-intro.mp3`. Visitors must press Play; the preview can be paused and resumed, plays once, and does not autoplay or loop. It uses its own browser audio object and never starts, replaces, or controls the live radio stream. The MP3 is served as a same-origin website asset; the service worker does not precache the audio file, so it is fetched when a visitor chooses to play it.
-
 
 ## Offline website readiness check
 
-The listener area includes a browser-local offline readiness check. It asks the active service worker which versioned shell assets are actually present in the RF983 cache and confirms whether the offline fallback page is saved. It reports unsupported browsers, insecure contexts, incomplete caches and successful shell caching separately. The check sends no listener or device data to a server. A complete shell means only that the website interface can reopen offline; it does not make the live stream, station status, programme schedule or Malayalam news available without internet. The station introduction MP3 and live audio are intentionally not precached.
+The listener area includes a browser-local offline readiness check. It asks the active service worker which versioned shell assets are actually present in the RF983 cache and confirms whether the offline fallback page is saved. It reports unsupported browsers, insecure contexts, incomplete caches and successful shell caching separately. The check sends no listener or device data to a server. A complete shell means only that the website interface can reopen offline; it does not make the live stream, station status, programme schedule or Malayalam news available without internet. Live audio is intentionally not precached.
 
 
 ## Listener experience updates
