@@ -54,7 +54,7 @@ describe("RF983 public live-status contract", () => {
   });
 
   test("requires explicit status, stale and listener verification fields", () => {
-    for (const key of ["status", "stale", "listener_status", "listener_verified"]) {
+    for (const key of ["status", "updated_at", "stale", "listener_status", "listener_verified", "listener_checked_at"]) {
       const value = healthyStatus();
       delete value[key];
       assert.equal(validate(value).ok, false, key);
@@ -104,4 +104,36 @@ describe("RF983 public live-status contract", () => {
     value.kind = false;
     assert.equal(validate(value).ok, false);
   });
+
+  test("matches server probe identifier types and rejects unsafe numeric IDs", () => {
+    const value = healthyStatus();
+    value.item_id = 123;
+    assert.equal(validate(value).ok, true);
+    value.item_id = Number.MAX_SAFE_INTEGER + 1;
+    assert.equal(validate(value).ok, false);
+    value.item_id = {};
+    assert.equal(validate(value).ok, false);
+  });
+
+  test("rejects impossible calendar dates and invalid clock or offset values", () => {
+    for (const timestamp of [
+      "2026-02-30T10:00:00Z",
+      "2026-12-23T24:00:00Z",
+      "2026-12-23T10:60:00Z",
+      "2026-12-23T10:00:60Z",
+      "2026-12-23T10:00:00+24:00",
+      "2026-12-23T10:00:00+05:60"
+    ]) {
+      const value = healthyStatus();
+      value.updated_at = timestamp;
+      assert.equal(validate(value).ok, false, timestamp);
+    }
+  });
+
+  test("rejects blank status values", () => {
+    const value = healthyStatus();
+    value.status = "   ";
+    assert.equal(validate(value).ok, false);
+  });
+
 });
