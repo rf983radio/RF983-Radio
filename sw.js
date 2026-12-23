@@ -57,10 +57,23 @@ self.addEventListener("message", event => {
 });
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE))
-  );
-  self.skipWaiting();
+  // Do not activate a worker with a partial offline shell. If any required
+  // asset is unavailable, discard only this versioned cache and keep the
+  // currently active worker and its cache untouched.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      await cache.addAll(PRECACHE);
+    } catch (error) {
+      try {
+        await caches.delete(CACHE_NAME);
+      } catch {
+        // Preserve the original precache failure as the install reason.
+      }
+      throw error;
+    }
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {

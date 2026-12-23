@@ -219,3 +219,14 @@ require("The `media/` directory" not in copy_blocks[0],
 require("sudo chown -R root:www-data /var/www/rf983" in copy_blocks[0] and
         "sudo find /var/www/rf983 -type f" in copy_blocks[0],
         "ownership and permission commands remain in the deployment shell block")
+
+# A failed PWA update must not replace the last working offline shell.
+worker_source = (ROOT / "sw.js").read_text(encoding="utf-8")
+worker_tests = (ROOT / "tests/service-worker.test.cjs").read_text(encoding="utf-8")
+require("await cache.addAll(PRECACHE)" in worker_source and
+        "await caches.delete(CACHE_NAME)" in worker_source and
+        worker_source.index("await cache.addAll(PRECACHE)") < worker_source.index("self.skipWaiting();"),
+        "service worker requests activation only after a complete precache and removes a failed candidate cache")
+require("discards an incomplete new cache" in worker_tests and
+        "waits for the complete shell" in worker_tests,
+        "atomic service-worker installation and activation ordering have regression tests")
