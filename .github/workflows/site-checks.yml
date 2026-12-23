@@ -36,6 +36,8 @@ jobs:
           node --check public-feed-cache.js
           node --check public-feed-validation.js
           node --check public-feed-view.js
+          node --check station-time.js
+          node --check tests/station-time.test.cjs
           node --check tests/public-feed-view.test.cjs
           node --check tests/public-feed-validation.test.cjs
           node --check tests/public-feed-cache.test.cjs
@@ -57,6 +59,8 @@ jobs:
         run: node --test tests/public-poller.test.cjs
       - name: Test public feed cache
         run: node --test tests/public-feed-cache.test.cjs
+      - name: Test station-localized time formatting
+        run: node --test tests/station-time.test.cjs
       - name: Test accessible public feed presentation
         run: node --test tests/public-feed-view.test.cjs
       - name: Test public feed contract validation
