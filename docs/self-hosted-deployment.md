@@ -13,23 +13,25 @@ CORS service.
 
 ## Build and copy
 
-There is no build step or third-party package installation. Copy the tracked
-website files to the host's static document root, for example:
+There is no build step or third-party package installation. From a verified
+checkout of the reviewed release commit, copy the tracked website files to the
+host's static document root:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
 sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js public-status-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js public-feed-view.js station-time.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
+sudo chown -R root:www-data /var/www/rf983
+sudo find /var/www/rf983 -type d -exec chmod 0755 {} \;
+sudo find /var/www/rf983 -type f -exec chmod 0644 {} \;
+```
 
 The `media/` directory is copied recursively and includes the visitor-controlled
 `media/rf983-intro.mp3` preview asset. The introduction is not part of live
 playout and remains user-initiated in the browser.
-sudo chown -R root:www-data /var/www/rf983
-sudo find /var/www/rf983 -type d -exec chmod 0755 {} \\;
-sudo find /var/www/rf983 -type f -exec chmod 0644 {} \\;
-```
 
 Use a controlled source checkout or source archive on the host. Do not install
-a hosted deployment agent or connect a third-party account.
+a hosted deployment agent or connect a third-party account. Verify the release
+commit SHA before copying; do not deploy from an unreviewed working tree.
 
 ## Public endpoint configuration
 
@@ -116,7 +118,11 @@ hosted website or CDN platform to deploy this site.
 
 ## Offline shell diagnostics
 
-Deploy `offline-readiness.js` alongside the existing website assets and include it in the service-worker shell cache. The browser panel verifies the installed shell cache through a local service-worker message; it does not fetch or persist stream audio or API data. Keep the offline boundary visible: only the website shell and offline fallback are expected to work without a network connection.
+Deploy `offline-readiness.js` alongside the existing website assets and include
+it in the service-worker shell cache. The browser panel verifies the installed
+shell cache through a local service-worker message; it does not fetch or persist
+stream audio or API data. Keep the offline boundary visible: only the website
+shell and offline fallback are expected to work without a network connection.
 
-
-The English/Malayalam interface module `i18n.js` is a local static asset. Include it in the deployed directory and the versioned service-worker shell.
+The English/Malayalam interface module `i18n.js` is a local static asset. Include
+it in the deployed directory and the versioned service-worker shell.
