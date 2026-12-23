@@ -5,8 +5,8 @@ from pathlib import Path
 from website_config_audit import ConfigAuditError, audit_config
 
 VALID = """window.RF983_CONFIG = Object.freeze({
-  streamUrl: "https://radio.example.org/stream",
-  apiBaseUrl: "https://radio.example.org/",
+  streamUrl: "https://radio.station.org/stream",
+  apiBaseUrl: "https://radio.station.org/",
   statusPollMs: 15000,
   contentPollMs: 300000
 });
@@ -29,39 +29,39 @@ class WebsiteConfigAuditTests(unittest.TestCase):
         self.assertFalse(report["launch_approval"])
 
     def test_blank_default_endpoints_fail_closed(self):
-        source = VALID.replace("https://radio.example.org/stream", "").replace(
-            "https://radio.example.org/", ""
+        source = VALID.replace("https://radio.station.org/stream", "").replace(
+            "https://radio.station.org/", ""
         )
         with self.assertRaises(ConfigAuditError):
             self.audit(source)
 
     def test_different_origins_are_rejected(self):
-        source = VALID.replace("https://radio.example.org/", "https://api.radio.example.org/")
+        source = VALID.replace("https://radio.station.org/", "https://api.radio.station.org/")
         with self.assertRaisesRegex(ConfigAuditError, "same public hostname"):
             self.audit(source)
 
     def test_http_and_noncanonical_paths_are_rejected(self):
         with self.assertRaises(ConfigAuditError):
-            self.audit(VALID.replace("https://radio.example.org/stream", "http://radio.example.org/stream"))
+            self.audit(VALID.replace("https://radio.station.org/stream", "http://radio.station.org/stream"))
         with self.assertRaises(ConfigAuditError):
-            self.audit(VALID.replace("https://radio.example.org/stream", "https://radio.example.org/live"))
+            self.audit(VALID.replace("https://radio.station.org/stream", "https://radio.station.org/live"))
 
     def test_reserved_or_ip_hosts_are_rejected(self):
         for host in ("radio.example.invalid", "127.0.0.1", "radio.local"):
             with self.subTest(host=host):
                 with self.assertRaises(ConfigAuditError):
-                    self.audit(VALID.replace("radio.example.org", host))
+                    self.audit(VALID.replace("radio.station.org", host))
 
     def test_credentials_query_fragment_and_custom_port_are_rejected(self):
         for value in (
-            "https://user:pass@radio.example.org/stream",
-            "https://radio.example.org:8443/stream",
-            "https://radio.example.org/stream?token=x",
-            "https://radio.example.org/stream#frag",
+            "https://user:pass@radio.station.org/stream",
+            "https://radio.station.org:8443/stream",
+            "https://radio.station.org/stream?token=x",
+            "https://radio.station.org/stream#frag",
         ):
             with self.subTest(value=value):
                 with self.assertRaises(ConfigAuditError):
-                    self.audit(VALID.replace("https://radio.example.org/stream", value))
+                    self.audit(VALID.replace("https://radio.station.org/stream", value))
 
     def test_secret_markers_are_rejected(self):
         with self.assertRaisesRegex(ConfigAuditError, "credential marker"):
