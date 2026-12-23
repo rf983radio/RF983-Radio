@@ -147,3 +147,8 @@ already-loaded schedule and news cards are re-rendered from the bounded
 in-memory snapshots; no extra API request is made and stale-data warnings are
 preserved. The formatter is a local dependency-free asset and does not access
 the network or device location.
+
+
+## Real-browser listener acceptance
+
+Use [the listener browser acceptance matrix](docs/listener-browser-acceptance.md) after the actual public stream and website deployment are verified. The Node browser-contract tests run in CI; real Chromium, Firefox and Safari playback, mobile and assistive-technology checks require explicit testing on those browsers and devices.
