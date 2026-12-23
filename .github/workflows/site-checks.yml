@@ -46,6 +46,7 @@ jobs:
           node --check tests/player-controller.test.cjs
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
+          node --check tests/single-player-layout.test.cjs
       - name: Test bilingual interface translations
         run: node --test tests/i18n.test.cjs
       - name: Test public endpoint validation
@@ -68,5 +69,7 @@ jobs:
         run: node --test tests/public-feed-view.test.cjs
       - name: Test public feed contract validation
         run: node --test tests/public-feed-validation.test.cjs
+      - name: Test single-player-only website layout
+        run: node --test tests/single-player-layout.test.cjs
       - name: Check public website contract
         run: python tests/check_site.py
