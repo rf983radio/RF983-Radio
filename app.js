@@ -48,6 +48,7 @@
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
   const publicFeedCache = window.RF983PublicFeedCache.create();
   const publicFeedStale = { schedule: false, news: false };
+  const publicFeedFresh = { schedule: false, news: false };
   const stationTimeFormatter = window.RF983StationTime;
   const publicFeedValidation = window.RF983PublicFeedValidation;
   const publicFeedView = window.RF983PublicFeedView.create(document);
@@ -266,6 +267,7 @@
   async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
     const target = document.getElementById(targetId);
     if (!apiBaseUrl || !validApiBaseUrl(apiBaseUrl)) {
+      publicFeedFresh[kind === "news" ? "news" : "schedule"] = false;
       renderPublicItems(target, [], kind === "news" ? "feed_not_configured_news" : "feed_not_configured_schedule", kind);
       return;
     }
@@ -295,8 +297,10 @@
       const checked = publicFeedValidation.validate(payload, kind === "news" ? "news" : "programme");
       if (!checked.ok) throw new Error("public feed does not match its contract");
       publicFeedCache.remember(endpoint, checked.items);
+      publicFeedFresh[kind === "news" ? "news" : "schedule"] = true;
       renderPublicItems(target, checked.items, emptyMessage, kind);
     } catch {
+      publicFeedFresh[kind === "news" ? "news" : "schedule"] = false;
       const cached = publicFeedCache.read(endpoint);
       renderPublicItems(target, cached ? cached.items : [], cached ? emptyMessage :
         (kind === "news" ? "feed_unavailable_news" : "feed_unavailable_schedule"), kind, Boolean(cached));
@@ -306,13 +310,28 @@
     }
   }
 
-  function refreshPublicCollections(signal) {
-    return Promise.all([
+  async function refreshPublicCollections(signal) {
+    await Promise.all([
       loadPublicCollection("/api/public/schedule", "programme-list",
         "feed_empty_schedule", "schedule", signal),
       loadPublicCollection("/api/public/news", "news-list",
         "feed_empty_news", "news", signal)
     ]);
+    if (!publicFeedFresh.schedule || !publicFeedFresh.news ||
+        !publicFeedValidation || typeof publicFeedValidation.validatePair !== "function") return;
+    const schedule = publicFeedCache.read("/api/public/schedule");
+    const news = publicFeedCache.read("/api/public/news");
+    if (!schedule || !news) return;
+    const consistency = publicFeedValidation.validatePair(schedule.items, news.items);
+    if (consistency.ok) return;
+    publicFeedFresh.schedule = false;
+    publicFeedFresh.news = false;
+    publicFeedCache.clear("/api/public/schedule");
+    publicFeedCache.clear("/api/public/news");
+    renderPublicItems(document.getElementById("programme-list"), [],
+      "feed_unavailable_schedule", "schedule");
+    renderPublicItems(document.getElementById("news-list"), [],
+      "feed_unavailable_news", "news");
   }
 
   function closeNavigation(returnFocus = false) {
