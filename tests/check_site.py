@@ -147,7 +147,7 @@ require('contentType.split(";", 1)[0]' in app, "public content feeds require an 
 require('"./public-feed-validation.js"' in worker and "rf983-shell-v10" in worker, "service worker v9 precaches the public feed validator")
 require('"./public-feed-cache.js"' in worker and 'rf983-shell-v10' in worker, "service worker v9 precaches the feed continuity module")
 require("publicFeedCache.remember(endpoint, checked.items)" in app and "publicFeedCache.read(endpoint)" in app, "validated public feeds are retained for transient outage continuity")
-require('className = "feed-stale"' in app and "last successfully loaded information" in app, "retained feed data is visibly labelled as stale")
+require('className = "feed-stale"' in feed_view and "feed_stale" in feed_view, "retained feed data is visibly labelled as stale")
 require("new Map()" in feed_cache and "localStorage" not in feed_cache and "indexedDB" not in feed_cache, "feed continuity is bounded to private in-memory browser state")
 require("public-feed-cache.js" in readme and "never written to local storage" in readme, "feed continuity privacy and limits are documented")
 
