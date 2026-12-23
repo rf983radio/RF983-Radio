@@ -49,8 +49,10 @@ The public site includes a progressive web app manifest and an optional browser 
 - If a listener connection drops after Play, the player retries with capped exponential backoff, waits while the device is offline, and retries promptly when it comes back online.
 - Manual pause cancels pending retries; repeated failures stop automatic retries until the listener presses Play again.
 - The player never creates a second audio element, changes the configured mount, or starts playback without a user action.
-- Where supported, browser lock-screen and headset controls can play, pause and stop RF983 through the same single player.
-- The station introduction remains a separate, visitor-controlled preview. It does not autoplay or loop and never controls the live stream.
+- Where supported, browser lock-screen and headset controls can play, pause and stop RF983 through the same single player. Track metadata is bounded and contains no listener identifiers or private stream credentials; unsupported browsers continue with the normal page controls.
+- If the API is unavailable, the player distinguishes status-service failure from audio playback state.
+
+The reconnection controller is dependency-free and tested with Node's built-in test runner. See the Listener Reconnection guide in docs/listener-reconnection.md.
 
 ## Public schedule and Malayalam news
 
@@ -58,9 +60,70 @@ When `apiBaseUrl` is configured, the site reads only the read-only public
 `GET /api/public/schedule` and `GET /api/public/news` endpoints. It requests
 a rolling seven-day window, displays times in Asia/Kolkata, and refreshes the
 content at a bounded interval. Empty and unavailable states are shown without
-inventing programmes. News is restricted to enabled Malayalam (`ml`) schedule
-entries by the feed validator. The site displays schedule metadata only; it
-does not publish articles or verify editorial content.
+inventing programmes or news. News is limited by the engine to enabled
+Malayalam (`ml`) schedule entries. The site displays schedule metadata only;
+it does not publish articles or verify editorial content.
+
+## Current boundaries
+
+No public stream URL or API base URL is configured in this repository. The player and live status therefore remain in a safe not-configured state until deployment. This website does not expose the operator API or publish news content. The public programme and news panels remain empty until the engine has enabled schedule entries and the public API is deployed. An approved editorial source and human review are still required before any news bulletin is scheduled.
+
+## Design and accessibility
+
+The site uses a responsive dark-and-lime visual system, mobile navigation, keyboard focus states, reduced-motion support and status announcements for player changes.
+
+
+## External dependency policy
+
+The website must not load fonts, scripts, stylesheets, images, analytics or player code from third-party origins. Package installation and source collaboration are separate from the public runtime; the deployed site must serve entirely from RF983-controlled infrastructure.
+
+
+## Private listener diagnostics
+
+The public player includes an optional, expandable connection-details panel.
+It reports browser-observed playback state, online/offline status, buffered
+audio readiness, the most recent player event and a plain-language audio
+error category. It does not expose the configured stream URL, collect device
+fingerprints, use analytics, or transmit listener activity. Browser network
+status is only a device-level hint; it is not proof that the public internet
+or RF983 stream is reachable. The panel is local troubleshooting information,
+not a substitute for the independent server-side audio watchdog.
+
+
+## Public feed continuity during short outages
+
+The `public-feed-cache.js` helper lets programme and Malayalam news panels keep
+the most recently successful response in browser memory for the current page visit. If a later refresh fails, the
+site keeps showing that snapshot with a visible "last successfully loaded"
+notice instead of silently replacing useful information with an empty panel.
+The schedule and news snapshots are independent, bounded to 40 entries each,
+sanitised before reuse, and cleared when the page is closed or reloaded.
+They are never written to local storage, IndexedDB, cookies, a service-worker
+cache, or any server. A stale snapshot is not proof that a programme is still
+scheduled or that a news bulletin is current; the visible warning is deliberate.
+
+
+## Station introduction preview
+
+The website includes a separate visitor-controlled RF983 introduction preview at `media/rf983-intro.mp3`. Visitors must press Play; the preview can be paused and resumed, plays once, and does not autoplay or loop. It uses its own browser audio object and never starts, replaces, or controls the live radio stream. The MP3 is served as a same-origin website asset; the service worker does not precache the audio file, so it is fetched when a visitor chooses to play it.
+
+
+## Offline website readiness check
+
+The listener area includes a browser-local offline readiness check. It asks the active service worker which versioned shell assets are actually present in the RF983 cache and confirms whether the offline fallback page is saved. It reports unsupported browsers, insecure contexts, incomplete caches and successful shell caching separately. The check sends no listener or device data to a server. A complete shell means only that the website interface can reopen offline; it does not make the live stream, station status, programme schedule or Malayalam news available without internet. The station introduction MP3 and live audio are intentionally not precached.
+
+
+## Listener experience updates
+
+The public player includes a visitor-controlled volume slider (default 80%) that
+adjusts the single live audio element. It does not create a second player or
+change the configured stream. The main website interface supports English and
+Malayalam through a visible language switch; it updates the document language,
+page title and description as well as translated interface copy. Programme and
+now-playing titles remain in their source language, and the news feed remains
+a separate Malayalam-only public feed. The language choice is page-local and
+is not stored or transmitted.
+
 
 ## Accessible public feed states
 
@@ -71,19 +134,3 @@ refresh and is visibly labelled if the refresh fails. Malayalam headlines are
 marked with `lang="ml"` for assistive technology. The keyboard skip link,
 translated mobile-menu labels and Escape-to-close behavior improve keyboard
 navigation. These changes do not create a second stream or cache live audio.
-
-## Current boundaries
-
-No public stream URL or API base URL is configured in this repository. The
-player and live status therefore remain in a safe not-configured state until
-deployment. Public programme and news panels remain unpopulated until the
-engine has enabled entries and the public API is deployed. An approved editorial
-source and human review are still required before any news bulletin is
-scheduled.
-
-## External dependency policy
-
-The website must not load fonts, scripts, stylesheets, images, analytics or
-player code from third-party origins. Package installation and source
-collaboration are separate from public runtime; the deployed site must be served
-entirely from RF983-controlled infrastructure.
