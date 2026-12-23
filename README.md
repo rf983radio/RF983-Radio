@@ -123,3 +123,14 @@ page title and description as well as translated interface copy. Programme and
 now-playing titles remain in their source language, and the news feed remains
 a separate Malayalam-only public feed. The language choice is page-local and
 is not stored or transmitted.
+
+
+## Accessible public feed states
+
+The programme and Malayalam news panels announce initial loading, expose
+`aria-busy` during refresh, and distinguish empty, unconfigured and unavailable
+responses. Previously validated in-memory content remains visible during a
+refresh and is visibly labelled if the refresh fails. Malayalam headlines are
+marked with `lang="ml"` for assistive technology. The keyboard skip link,
+translated mobile-menu labels and Escape-to-close behavior improve keyboard
+navigation. These changes do not create a second stream or cache live audio.

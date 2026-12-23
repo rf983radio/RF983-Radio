@@ -39,6 +39,7 @@
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
   const publicFeedCache = window.RF983PublicFeedCache.create();
   const publicFeedValidation = window.RF983PublicFeedValidation;
+  const publicFeedView = window.RF983PublicFeedView.create(document);
 
   const stationStateKeys = { "LIVE STATUS NOT CONNECTED":"status_not_connected", "STATUS CONFIGURATION INVALID":"status_invalid", "ON AIR":"status_on_air", "STREAM UNVERIFIED":"status_unverified", "CURRENTLY OFF AIR":"status_off_air", "LIVE STATUS UNAVAILABLE":"status_unavailable" };
   function setStationState(value, online = false) {
@@ -109,7 +110,7 @@
     if (typeof value !== "string") return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return "Status updated " + new Intl.DateTimeFormat(undefined, {
+    return i18n.t("detail_status_updated") + " " + new Intl.DateTimeFormat(i18n.language === "ml" ? "ml-IN" : "en-IN", {
       hour: "numeric", minute: "2-digit", timeZoneName: "short"
     }).format(date) + ".";
   }
@@ -147,29 +148,31 @@
         setStationState("ON AIR", true);
         if (typeof data.title === "string" && data.title.trim()) {
           title.textContent = data.title.trim().slice(0, 200);
-          detail.textContent = data.kind === "news" ? "Malayalam news" :
-            data.kind === "music" ? "Music" : "Now playing on RF983 Radio";
+          setLocalizedText(detail, data.kind === "news" ? "detail_news" :
+            data.kind === "music" ? "detail_music" : "detail_now_playing");
+          if (data.kind === "news") title.lang = "ml"; else title.removeAttribute("lang");
         } else {
           title.textContent = "RF983 Radio is on air.";
-          detail.textContent = "The public listener watchdog has confirmed decoded audio.";
+          setLocalizedText(detail, "detail_listener_verified");
         }
       } else if (playoutActive) {
         setStationState("STREAM UNVERIFIED");
         title.textContent = typeof data.title === "string" && data.title.trim()
           ? data.title.trim().slice(0, 200) : "Local playout is active.";
-        detail.textContent = "The broadcast engine is playing, but independent public-listener audio verification is " +
-          (typeof data.listener_status === "string" ? data.listener_status : "unknown") + ".";
+        if (data.kind === "news") title.lang = "ml"; else title.removeAttribute("lang");
+        setLocalizedText(detail, "detail_playout_active");
       } else {
         setStationState("CURRENTLY OFF AIR");
         title.textContent = "RF983 Radio is preparing its next sound.";
-        detail.textContent = "Now-playing details are hidden while the station is offline.";
+        title.removeAttribute("lang");
+        setLocalizedText(detail, "detail_off_air_sub");
       }
       if (mediaSession) mediaSession.update(title.textContent, audio.paused ? "none" : "playing");
       const updated = formatUpdatedAt(data.updated_at);
       if (updated) detail.textContent += " " + updated;
     } catch {
       setStationState("LIVE STATUS UNAVAILABLE");
-      detail.textContent = "The public status service could not be reached. This does not necessarily mean the audio stream is down.";
+      setLocalizedText(detail, "detail_status_error");
     } finally {
       window.clearTimeout(timeout);
       request.cleanup();
@@ -234,45 +237,24 @@
     }).format(date) + " IST";
   }
 
-  function renderPublicItems(target, items, emptyMessage, kind, stale = false) {
-    target.replaceChildren();
-    if (!Array.isArray(items) || items.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "feed-empty";
-      empty.textContent = emptyMessage;
-      target.appendChild(empty);
-    } else {
-      items.slice(0, 40).forEach(item => {
-        const card = document.createElement("article");
-        card.className = "public-item";
-        const time = document.createElement("time");
-        time.className = "public-time";
-        time.dateTime = item.start_at;
-        time.textContent = stationTime(item.start_at);
-        const heading = document.createElement("h3");
-        heading.textContent = typeof item.title === "string" ? item.title.slice(0, 200) : "Untitled item";
-        const meta = document.createElement("span");
-        meta.className = "public-kind";
-        meta.textContent = kind === "news" ? "MALAYALAM NEWS" : "ON THE SCHEDULE";
-        card.append(time, meta, heading);
-        target.appendChild(card);
-      });
-    }
-    if (stale) {
-      const note = document.createElement("p");
-      note.className = "feed-stale";
-      note.setAttribute("role", "status");
-      note.textContent = "Updates are temporarily unavailable. Showing the last successfully loaded information from this visit.";
-      target.appendChild(note);
-    }
+  // Feed DOM uses safe createElement/textContent in public-feed-view.js.
+  function renderPublicItems(target, items, emptyKey, kind, stale = false) {
+    publicFeedView.render(target, items, {
+      kind, emptyKey, stale, staleKey: "feed_stale",
+      translate: key => i18n.t(key),
+      formatTime: stationTime
+    });
   }
 
   async function loadPublicCollection(endpoint, targetId, emptyMessage, kind, signal) {
     const target = document.getElementById(targetId);
     if (!apiBaseUrl || !validApiBaseUrl(apiBaseUrl)) {
-      renderPublicItems(target, [], emptyMessage, kind);
+      renderPublicItems(target, [], kind === "news" ? "feed_not_configured_news" : "feed_not_configured_schedule", kind);
       return;
     }
+    const previous = publicFeedCache.read(endpoint);
+    if (previous) target.setAttribute("aria-busy", "true");
+    else publicFeedView.loading(target, kind === "news" ? "feed_loading_news" : "feed_loading_schedule", key => i18n.t(key));
     const request = requestController(signal);
     const controller = request.controller;
     const timeout = window.setTimeout(() => controller.abort(), 6000);
@@ -298,10 +280,9 @@
       publicFeedCache.remember(endpoint, checked.items);
       renderPublicItems(target, checked.items, emptyMessage, kind);
     } catch {
-      const previous = publicFeedCache.read(endpoint);
-      renderPublicItems(target, previous ? previous.items : [], previous ? emptyMessage : (kind === "news"
-        ? "Malayalam news is temporarily unavailable."
-        : "The programme schedule is temporarily unavailable."), kind, Boolean(previous));
+      const cached = publicFeedCache.read(endpoint);
+      renderPublicItems(target, cached ? cached.items : [], cached ? emptyMessage :
+        (kind === "news" ? "feed_unavailable_news" : "feed_unavailable_schedule"), kind, Boolean(cached));
     } finally {
       window.clearTimeout(timeout);
       request.cleanup();
@@ -311,21 +292,34 @@
   function refreshPublicCollections(signal) {
     return Promise.all([
       loadPublicCollection("/api/public/schedule", "programme-list",
-        "No programmes have been published for this period.", "schedule", signal),
+        "feed_empty_schedule", "schedule", signal),
       loadPublicCollection("/api/public/news", "news-list",
-        "No Malayalam news bulletins are scheduled for this period.", "news", signal)
+        "feed_empty_news", "news", signal)
     ]);
   }
 
+  function closeNavigation(returnFocus = false) {
+    nav.classList.remove("open");
+    menu.setAttribute("aria-expanded", "false");
+    menu.setAttribute("aria-label", i18n.t("menu_open_aria"));
+    menu.setAttribute("data-i18n-aria", "menu_open_aria");
+    if (returnFocus) menu.focus();
+  }
   menu.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     menu.setAttribute("aria-expanded", String(open));
-    menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    menu.setAttribute("aria-label", i18n.t(open ? "menu_close_aria" : "menu_open_aria"));
+    menu.setAttribute("data-i18n-aria", open ? "menu_close_aria" : "menu_open_aria");
+    if (open && window.matchMedia("(max-width: 680px)").matches) {
+      const firstLink = nav.querySelector("a");
+      if (firstLink) firstLink.focus();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && nav.classList.contains("open")) closeNavigation(true);
   });
   nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menu.setAttribute("aria-expanded", "false");
-    menu.setAttribute("aria-label", "Open navigation");
+    closeNavigation();
   }));
 
   if (apiBaseUrl) {

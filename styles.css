@@ -417,3 +417,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
  .player-controls { flex-wrap:wrap; }
  .control-copy { flex:1 1 130px; }
 }
+
+
+/* Accessible feed states, keyboard entry and compact mobile navigation. */
+.feed-loading { grid-column:1/-1; margin:0; min-height:88px; display:flex; align-items:center; padding:22px 26px; border:1px dashed rgba(70,80,50,.35); color:#73766c; font-size:13px; line-height:1.7; }
+.news-section .feed-loading { border-color:var(--line); color:#c1c8b7; }
+.public-list[aria-busy="true"] { cursor:progress; }
+.feed-empty,.feed-loading,.feed-stale { overflow-wrap:anywhere; }
+.public-item h3[lang="ml"] { font-family:"Noto Sans Malayalam","Nirmala UI","Kartika",sans-serif; line-height:1.55; letter-spacing:0; }
+.skip-link { position:fixed; z-index:50; top:10px; left:10px; transform:translateY(-160%); padding:12px 16px; border-radius:8px; background:var(--lime); color:var(--ink); font-size:13px; font-weight:700; text-decoration:none; }
+.skip-link:focus { transform:translateY(0); }
+.menu-toggle { min-width:44px; min-height:44px; align-items:center; justify-content:center; }
+@media (max-width:680px) { .nav { max-height:calc(100svh - 76px); overflow-y:auto; } .nav a,.nav button { min-height:44px; display:inline-flex; align-items:center; } .nav .install-cta { width:100%; } }
+@media (forced-colors:active) { :focus-visible { outline:2px solid Highlight; } .feed-loading,.feed-empty,.feed-stale,.public-item { border:1px solid CanvasText; } }
