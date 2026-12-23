@@ -1,6 +1,9 @@
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops"))
 
 from website_config_audit import ConfigAuditError, audit_config
 
@@ -36,7 +39,7 @@ class WebsiteConfigAuditTests(unittest.TestCase):
             self.audit(source)
 
     def test_different_origins_are_rejected(self):
-        source = VALID.replace("https://radio.station.org/", "https://api.radio.station.org/")
+        source = VALID.replace('apiBaseUrl: "https://radio.station.org/"', 'apiBaseUrl: "https://api.radio.station.org/"')
         with self.assertRaisesRegex(ConfigAuditError, "same public hostname"):
             self.audit(source)
 
