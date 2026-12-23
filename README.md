@@ -69,7 +69,10 @@ Malayalam (`ml`) schedule entries. The browser independently rejects news
 feeds that omit any station-local half-hour slot, use a timezone other than
 `Asia/Kolkata`, publish a bulletin off the :00/:30 grid, duplicate a slot, or
 declare a duration other than exactly 600 seconds. An empty news feed is not
-accepted as a complete seven-day schedule. The site displays schedule metadata only;
+accepted as a complete seven-day schedule. After both fresh feeds validate, the
+browser also rejects any programme interval that overlaps a Malayalam news
+bulletin; if the pair is inconsistent, neither feed is retained or displayed
+as current. The site displays schedule metadata only;
 it does not publish articles or verify editorial content.
 
 ## Current boundaries
