@@ -17,13 +17,15 @@ test("defaults to English and exposes an accessible language switch",()=>{
  const doc=fakeDocument(),i18n=create(doc);i18n.apply();
  assert.equal(doc.documentElement.lang,"en");assert.equal(doc.nodes[0].textContent,"Listen");
  assert.equal(doc.toggle.textContent,"മലയാളം");assert.equal(doc.toggle.attributes["aria-pressed"],"false");
+ assert.equal(doc.toggle.attributes["aria-label"],"Switch website language to Malayalam");
  assert.match(doc.title,/Your World/);
 });
 test("switches interface copy and document metadata to Malayalam",()=>{
  const doc=fakeDocument(),i18n=create(doc);assert.equal(i18n.toggle(),"ml");
  assert.equal(doc.documentElement.lang,"ml");assert.equal(doc.nodes[0].textContent,"കേൾക്കാം");
  assert.match(doc.nodes[1].textContent,/ഒരു സ്റ്റേഷൻ/);assert.equal(doc.toggle.textContent,"English");
- assert.equal(doc.toggle.attributes["aria-pressed"],"true");assert.match(doc.title,/നിങ്ങളുടെ ലോകം/);
+ assert.equal(doc.toggle.attributes["aria-pressed"],"true");
+ assert.equal(doc.toggle.attributes["aria-label"],"വെബ്സൈറ്റ് ഇംഗ്ലീഷിലേക്ക് മാറ്റുക");assert.match(doc.title,/നിങ്ങളുടെ ലോകം/);
  assert.match(doc.meta.attributes.content,/മലയാളം വാർത്തകൾ/);
 });
 test("rejects unsupported languages and switches back to English",()=>{
