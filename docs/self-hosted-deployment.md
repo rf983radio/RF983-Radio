@@ -126,3 +126,14 @@ shell and offline fallback are expected to work without a network connection.
 
 The English/Malayalam interface module `i18n.js` is a local static asset. Include
 it in the deployed directory and the versioned service-worker shell.
+
+
+## Service-worker release safety
+
+The versioned offline shell is installed as a candidate. A new worker must finish
+precaching every required same-origin shell asset before it requests activation.
+If any required asset cannot be cached, the worker deletes only that candidate
+cache and fails installation; the currently active worker and its cache remain
+available. Keep the service-worker contract tests in the release check. This
+protects the last working offline website shell during an incomplete static
+asset deployment; it does not provide offline audio or live API access.
