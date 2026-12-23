@@ -339,29 +339,9 @@
     closeNavigation();
   }));
 
-  if (apiBaseUrl) {
-    const statusPoller = window.RF983PublicPoller.create({
-      intervalMs: pollMs,
-      task: refreshPublicStatus
-    });
-    const contentPoller = window.RF983PublicPoller.create({
-      intervalMs: Number.isFinite(Number(config.contentPollMs))
-        ? Math.min(900000, Math.max(60000, Number(config.contentPollMs))) : 300000,
-      task: refreshPublicCollections
-    });
-    statusPoller.start();
-    contentPoller.start();
-    window.addEventListener("pagehide", () => {
-      statusPoller.stop();
-      contentPoller.stop();
-    });
-    window.addEventListener("pageshow", () => {
-      statusPoller.start();
-      contentPoller.start();
-    });
-  } else {
-    setStationState("LIVE STATUS NOT CONNECTED");
-  }
+  // The public experience is one continuous player. Programme/news content
+  // is delivered by the broadcast engine, not rendered as separate website feeds.
+  setStationState("LIVE STATUS NOT CONNECTED");
   // Install support is progressive: browsers without an install prompt keep
   // the control hidden. iOS users can use the browser's Share > Add to Home
   // Screen action.
