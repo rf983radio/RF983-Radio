@@ -6,7 +6,7 @@
 })(typeof globalThis === "object" ? globalThis : this, function buildI18n() {
   const messages = {
     en: {
-      nav_listen:"Listen",nav_schedule:"Schedule",nav_news:"Malayalam news",nav_about:"About",nav_sound:"Our sound",nav_tune:"Tune in",install_app:"Install app",
+      nav_listen:"Listen",nav_schedule:"Schedule",nav_news:"Malayalam news",nav_about:"About",nav_sound:"Our sound",nav_tune:"Tune in",install_app:"Install app",language_switch_to_malayalam:"Switch website language to Malayalam",language_switch_to_english:"Switch website language to English",volume_aria:"Stream volume",
       hero_eyebrow:"INDEPENDENT RADIO · ALWAYS CURIOUS",hero_title_one:"Your world.",hero_title_two:"Your sound.",hero_intro:"One station. Many languages. Music that moves you, and Malayalam news that keeps you connected.",hero_listen:"Listen to RF983",hero_about:"Get to know us",
       listen_title_one:"Press play.",listen_title_two:"Feel connected.",listen_intro:"Wherever you are, take a little piece of the world with you.",player_one_stream:"One station. One continuous stream.",player_note:"The player activates when a confirmed public stream URL is configured. Live status is shown only when its public API endpoint is configured.",
       intro_kicker:"A LITTLE RF983 PREVIEW",intro_title:"Meet the sound of RF983.",intro_description:"Listen to our station introduction. This is a separate preview, not the live radio stream.",intro_play:"PLAY INTRO",intro_policy:"One-time playback · No autoplay · No repeat",
@@ -47,7 +47,9 @@
       const toggle = doc.getElementById("language-toggle");
       if (toggle) {
         toggle.textContent = language === "en" ? "മലയാളം" : "English";
-        toggle.setAttribute("aria-label", language === "en" ? "Switch website language to Malayalam" : "Switch website language to English");
+        const ariaKey = language === "en" ? "language_switch_to_malayalam" : "language_switch_to_english";
+        toggle.setAttribute("data-i18n-aria", ariaKey);
+        toggle.setAttribute("aria-label", t(ariaKey));
         toggle.setAttribute("aria-pressed", String(language === "ml"));
       }
       doc.title = language === "en" ? "RF983 Radio — Your World. Your Sound." : "RF983 റേഡിയോ — നിങ്ങളുടെ ലോകം. നിങ്ങളുടെ ശബ്ദം.";
