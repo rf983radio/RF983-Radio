@@ -1,0 +1,107 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { describe, test } = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const source = fs.readFileSync(path.join(__dirname, "..", "public-status-validation.js"), "utf8");
+const window = {};
+vm.runInNewContext(source, { window, Date });
+const validate = window.RF983PublicStatusValidation.validate;
+
+function healthyStatus() {
+  return {
+    status: "playing",
+    title: "RF983 Radio",
+    kind: "music",
+    item_id: "asset-001",
+    updated_at: "2026-12-23T10:00:00+05:30",
+    stale: false,
+    listener_status: "healthy",
+    listener_verified: true,
+    listener_checked_at: "2026-12-23T10:00:00Z"
+  };
+}
+
+describe("RF983 public live-status contract", () => {
+  test("accepts a complete healthy public status", () => {
+    assert.equal(validate(healthyStatus()).ok, true);
+  });
+
+  test("accepts valid offline state with unverified listener", () => {
+    const value = healthyStatus();
+    value.status = "offline";
+    value.stale = true;
+    value.listener_status = "offline";
+    value.listener_verified = false;
+    value.title = null;
+    value.kind = null;
+    value.item_id = null;
+    assert.equal(validate(value).ok, true);
+  });
+
+  test("rejects non-object payloads", () => {
+    for (const value of [null, [], "playing", 42]) {
+      assert.equal(validate(value).ok, false);
+    }
+  });
+
+  test("rejects unknown fields that could expose private data", () => {
+    const value = healthyStatus();
+    value.operator_token = "must-not-be-public";
+    assert.equal(validate(value).ok, false);
+  });
+
+  test("requires explicit status, stale and listener verification fields", () => {
+    for (const key of ["status", "stale", "listener_status", "listener_verified"]) {
+      const value = healthyStatus();
+      delete value[key];
+      assert.equal(validate(value).ok, false, key);
+    }
+  });
+
+  test("rejects malformed types instead of coercing them", () => {
+    for (const [key, invalid] of [
+      ["stale", "false"],
+      ["listener_verified", 1],
+      ["listener_status", "HEALTHY"],
+      ["title", 123],
+      ["item_id", {}]
+    ]) {
+      const value = healthyStatus();
+      value[key] = invalid;
+      assert.equal(validate(value).ok, false, key);
+    }
+  });
+
+  test("rejects contradictory listener status and verification", () => {
+    const value = healthyStatus();
+    value.listener_status = "degraded";
+    assert.equal(validate(value).ok, false);
+    value.listener_status = "healthy";
+    value.listener_verified = false;
+    assert.equal(validate(value).ok, false);
+  });
+
+  test("rejects timestamps without explicit timezone or invalid dates", () => {
+    for (const timestamp of [
+      "2026-12-23T10:00:00",
+      "not-a-date",
+      "2026-99-99T10:00:00Z"
+    ]) {
+      const value = healthyStatus();
+      value.updated_at = timestamp;
+      assert.equal(validate(value).ok, false, timestamp);
+    }
+  });
+
+  test("accepts nullable timestamps but rejects malformed optional fields", () => {
+    const value = healthyStatus();
+    value.updated_at = null;
+    value.listener_checked_at = null;
+    assert.equal(validate(value).ok, true);
+    value.kind = false;
+    assert.equal(validate(value).ok, false);
+  });
+});
