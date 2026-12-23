@@ -159,10 +159,12 @@
         setStationState("STREAM UNVERIFIED");
         title.textContent = typeof data.title === "string" && data.title.trim()
           ? data.title.trim().slice(0, 200) : "Local playout is active.";
+        if (data.kind === "news") title.lang = "ml"; else title.removeAttribute("lang");
         setLocalizedText(detail, "detail_playout_active");
       } else {
         setStationState("CURRENTLY OFF AIR");
         title.textContent = "RF983 Radio is preparing its next sound.";
+        title.removeAttribute("lang");
         setLocalizedText(detail, "detail_off_air_sub");
       }
       if (mediaSession) mediaSession.update(title.textContent, audio.paused ? "none" : "playing");
