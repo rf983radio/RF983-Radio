@@ -54,3 +54,13 @@ test("every HTML translation and accessible-label key exists in both languages",
   assert.ok(messages.ml[key], "missing Malayalam copy: "+key);
  }
 });
+
+test("language-switch and volume accessible labels are translated in both languages", () => {
+ const {messages} = require("../i18n.js");
+ assert.ok(messages.en.language_switch_to_malayalam);
+ assert.ok(messages.en.language_switch_to_english);
+ assert.ok(messages.ml.language_switch_to_malayalam);
+ assert.ok(messages.ml.language_switch_to_english);
+ assert.ok(messages.en.volume_aria);
+ assert.ok(messages.ml.volume_aria);
+});
