@@ -47,6 +47,9 @@ jobs:
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
           node --check tests/single-player-layout.test.cjs
+          node --check tests/listener-browser-compatibility.test.cjs
+      - name: Test single-stream browser compatibility contracts
+        run: node --test tests/listener-browser-compatibility.test.cjs
       - name: Test bilingual interface translations
         run: node --test tests/i18n.test.cjs
       - name: Test public endpoint validation

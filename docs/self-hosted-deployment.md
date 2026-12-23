@@ -134,3 +134,13 @@ cache and fails installation; the currently active worker and its cache remain
 available. Keep the service-worker contract tests in the release check. This
 protects the last working offline website shell during an incomplete static
 asset deployment; it does not provide offline audio or live API access.
+
+
+## Listener browser acceptance
+
+The dependency-free browser-facing contract suite is part of CI. Run
+`node --test tests/listener-browser-compatibility.test.cjs` alongside the
+player and site contract tests. Before public launch, follow
+`docs/listener-browser-acceptance.md` on real desktop and mobile browsers
+using only the verified RF983 public stream. Node tests do not certify browser
+engine behavior, public reachability, decoded audio or deployment.
