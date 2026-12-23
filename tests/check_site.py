@@ -207,3 +207,15 @@ require("function validate(payload)" in status_validation and
 require("public-status-validation.js" in deployment_doc and
         "node --test tests/public-status-validation.test.cjs" in deployment_doc,
         "self-hosted deployment guide copies and tests the live-status validator")
+
+
+# Deployment shell examples must contain executable commands only.
+shell_fences = list(re.finditer(r"```sh\n([\s\S]*?)\n```", deployment_doc))
+require(bool(shell_fences), "self-hosted deployment guide contains explicit shell command blocks")
+copy_blocks = [match.group(1) for match in shell_fences if "sudo cp -a " in match.group(1)]
+require(len(copy_blocks) == 1, "self-hosted deployment copy instructions occupy exactly one shell block")
+require("The `media/` directory" not in copy_blocks[0],
+        "deployment explanation is outside executable shell commands")
+require("sudo chown -R root:www-data /var/www/rf983" in copy_blocks[0] and
+        "sudo find /var/www/rf983 -type f" in copy_blocks[0],
+        "ownership and permission commands remain in the deployment shell block")
