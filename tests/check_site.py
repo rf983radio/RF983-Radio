@@ -31,7 +31,7 @@ require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public e
 endpoint_validation = (ROOT / "public-endpoint-validation.js").read_text(encoding="utf-8")
 worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 require('public-endpoint-validation.js' in html and html.index('src="public-endpoint-validation.js"') < html.index('src="app.js"'), "strict public endpoint validator loads before application code")
-require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v13' in worker, "service worker v13 caches the endpoint validator")
+require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v14' in worker, "service worker v13 caches the endpoint validator")
 require("isPublicStreamUrl" in endpoint_validation and 'url.pathname !== "/stream"' in endpoint_validation, "runtime stream config requires the canonical HTTPS listener mount")
 require("isPublicApiBaseUrl" in endpoint_validation and 'url.pathname !== "/"' in endpoint_validation, "runtime API config is origin-only")
 require("validStreamUrl(streamUrl)" in app and "validApiBaseUrl(apiBaseUrl)" in app and "validHttpUrl" not in app, "player and public API reject invalid endpoint configuration")
@@ -86,6 +86,8 @@ require(".listener-diagnostics" in css and ".diagnostics-list" in css, "listener
 
 require("https://radio.example.invalid/stream" in readme, "README example uses the canonical public /stream route")
 require("https://radio.example.invalid" in readme, "README example uses the same-origin public API base")
+require("The public website is intentionally a single-player surface" in readme, "README documents the single-player programming boundary")
+require("contentPollMs" not in config and "contentPollMs" not in readme, "unused content polling setting is removed")
 require("ops/SELF-HOSTED-DEPLOYMENT.md" in readme, "README links to the actual self-hosted deployment guide")
 require("docs/self-hosted-deployment.md" not in readme, "README contains no stale deployment-guide path")
 
@@ -96,8 +98,7 @@ copy_sources = set(copy_line.split()[3:-1]) if copy_line else set()
 required_deployment_assets = {
     "index.html", "app.js", "config.js", "public-endpoint-validation.js",
     "player-controller.js", "media-session.js", "listener-diagnostics.js",
-    "offline-readiness.js", "public-poller.js", "public-feed-cache.js",
-    "public-feed-validation.js", "public-feed-view.js",
+    "offline-readiness.js", "public-poller.js",
     "i18n.js", "styles.css", "favicon.svg", "app-icon.svg",
     "manifest.webmanifest", "sw.js", "offline.html",
 }
@@ -138,7 +139,7 @@ require(not audio_constructors,
 offline_readiness = (ROOT / "offline-readiness.js").read_text(encoding="utf-8")
 require('offline-readiness.js' in html and html.index('src="offline-readiness.js"') < html.index('src="app.js"'), "offline shell readiness module loads before application initialization")
 require('"RF983_GET_CACHE_STATUS"' in worker and '"RF983_CACHE_STATUS"' in worker, "service worker exposes a read-only local shell-cache status message")
-require('"./offline-readiness.js"' in worker and "rf983-shell-v13" in worker, "service worker v13 precaches the offline readiness module")
+require('"./offline-readiness.js"' in worker and "rf983-shell-v14" in worker, "service worker v13 precaches the offline readiness module")
 require("cachedCount" in worker and "requiredCount" in worker and "offlineFallback" in worker, "service worker reports exact cached shell coverage and offline fallback presence")
 require("MessageChannel" in offline_readiness and "postMessage" in offline_readiness, "offline readiness asks the active worker for local cache evidence")
 require("navigator.onLine" in offline_readiness and "controllerchange" in offline_readiness, "offline readiness refreshes on network and service-worker control changes")
@@ -150,7 +151,7 @@ print("RF983 offline shell readiness contract checks passed.")
 
 require('id="radio-volume"' in html and 'id="radio-volume-value"' in html and "audio.volume = level / 100" in app, "accessible visitor-controlled volume slider adjusts the single public audio element")
 require("station-time.js" in html and html.index('src="station-time.js"') < html.index('src="app.js"'), "station-time formatter loads before application code")
-require('"./station-time.js"' in worker and "rf983-shell-v13" in worker, "offline shell precaches station-time formatter")
+require('"./station-time.js"' in worker and "rf983-shell-v14" in worker, "offline shell precaches station-time formatter")
 require('formatStatusTime(data.updated_at, i18n.language)' in app, "live status timestamps follow the selected interface language")
 require("ml: {" in i18n and "en: {" in i18n and "doc.documentElement.lang = language" in i18n, "bilingual translation catalog remains available")
 require('"/api/public/schedule"' not in app and '"/api/public/news"' not in app, "single-player website does not request separate programme or news feeds")
@@ -163,7 +164,7 @@ require('public-status-validation.js' in html and
         html.index('src="public-status-validation.js"') < html.index('src="app.js"'),
         "strict live-status validator loads before application code")
 require('"./public-status-validation.js"' in worker and
-        "rf983-shell-v13" in worker,
+        "rf983-shell-v14" in worker,
         "service worker shell v12 precaches the strict live-status validator")
 require("function validate(payload)" in status_validation and
         "listener_verified" in status_validation,

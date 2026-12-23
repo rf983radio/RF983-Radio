@@ -5,6 +5,5 @@
 window.RF983_CONFIG = Object.freeze({
   streamUrl: "",
   apiBaseUrl: "",
-  statusPollMs: 15000,
-  contentPollMs: 300000
+  statusPollMs: 15000
 });
