@@ -54,6 +54,15 @@ test("the website does not poll separate programme or news feeds", () => {
   assert.doesNotMatch(app, /task: refreshPublicCollections/);
 });
 
+test("feed-only browser modules are not shipped in the single-player shell", () => {
+  const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  for (const name of ["public-feed-cache.js", "public-feed-validation.js", "public-feed-view.js"]) {
+    assert.ok(!html.includes(name), name + " must not be loaded by the page");
+    assert.ok(!worker.includes(name), name + " must not be precached");
+  }
+  assert.match(worker, /rf983-shell-v14/);
+});
+
 test("an accessible playback status remains available to listeners", () => {
   assert.match(listenMarkup(), /id="player-message"[^>]*role="status"[^>]*aria-live="polite"/);
 });
