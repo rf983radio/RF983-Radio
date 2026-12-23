@@ -46,7 +46,6 @@ jobs:
           node --check tests/player-controller.test.cjs
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
-          node --check tests/single-player-layout.test.cjs
           node --check tests/listener-browser-compatibility.test.cjs
       - name: Test single-stream browser compatibility contracts
         run: node --test tests/listener-browser-compatibility.test.cjs
@@ -72,7 +71,5 @@ jobs:
         run: node --test tests/public-feed-view.test.cjs
       - name: Test public feed contract validation
         run: node --test tests/public-feed-validation.test.cjs
-      - name: Test single-player-only website layout
-        run: node --test tests/single-player-layout.test.cjs
       - name: Check public website contract
         run: python tests/check_site.py
