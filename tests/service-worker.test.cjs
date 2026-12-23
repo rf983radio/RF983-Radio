@@ -4,13 +4,16 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function loadWorker(missingAsset) {
+function loadWorker(missingAsset, options = {}) {
   const listeners = {};
-  const replies = [];
-  const intercepted = [];
+  const state = { deleted: [], skipWaiting: 0, added: null };
   const cache = {
     async match(url) {
       return missingAsset && url.endsWith(missingAsset) ? undefined : {};
+    },
+    async addAll(assets) {
+      state.added = assets;
+      if (options.failAddAll) throw new Error("precache failed");
     }
   };
   const context = {
@@ -21,15 +24,20 @@ function loadWorker(missingAsset) {
       location: { origin: "https://radio.example" },
       registration: { scope: "https://radio.example/" },
       addEventListener(name, callback) { listeners[name] = callback; },
-      skipWaiting() {},
+      skipWaiting() { state.skipWaiting += 1; },
       clients: { claim: async () => {} }
     },
-    caches: { open: async () => cache, keys: async () => [], match: async () => undefined },
+    caches: {
+      open: async () => cache,
+      keys: async () => [],
+      delete: async key => { state.deleted.push(key); return true; },
+      match: async () => undefined
+    },
     Response: { error() { return { error: true }; } },
     fetch: async () => ({ ok: true, type: "basic", clone() { return this; } })
   };
   vm.runInNewContext(fs.readFileSync("sw.js", "utf8"), context);
-  return { listeners, replies, intercepted };
+  return { listeners, state };
 }
 
 test("service worker reports a complete shell and cached offline fallback", async () => {
@@ -73,7 +81,6 @@ test("service worker ignores unrelated message types", () => {
   });
   assert.equal(replied, false);
 });
-
 
 function dispatchFetch(listeners, request) {
   let responsePromise;
@@ -128,4 +135,25 @@ test("service worker handles same-origin static assets with network-first fallba
     headers: new Headers()
   });
   assert.ok(response instanceof Promise);
+});
+
+test("service worker waits for the complete shell before requesting activation", async () => {
+  const { listeners, state } = loadWorker();
+  let waited;
+  listeners.install({ waitUntil(promise) { waited = promise; } });
+  assert.equal(state.skipWaiting, 0, "activation must not be requested before precache completes");
+  await waited;
+  assert.equal(state.skipWaiting, 1);
+  assert.ok(Array.isArray(state.added));
+  assert.ok(state.added.includes("./offline.html"));
+  assert.deepEqual(state.deleted, []);
+});
+
+test("service worker discards an incomplete new cache and does not skip waiting", async () => {
+  const { listeners, state } = loadWorker(null, { failAddAll: true });
+  let waited;
+  listeners.install({ waitUntil(promise) { waited = promise; } });
+  await assert.rejects(waited, /precache failed/);
+  assert.equal(state.skipWaiting, 0);
+  assert.deepEqual(state.deleted, ["rf983-shell-v12"]);
 });
