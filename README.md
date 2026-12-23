@@ -41,7 +41,7 @@ The example hostname is a placeholder, not a working RF983 endpoint. Never put I
 
 ## Installable website and offline shell
 
-The public site includes a progressive web app manifest and an optional browser install prompt. On supported browsers, use the Install app control when it appears; on iOS, use the browser Share menu and choose Add to Home Screen. A service worker keeps the static website shell available after a successful first visit. It never caches `/api/` responses or audio requests. Offline mode is only the website shell: live audio, live status, schedule and news still require a working internet connection and deployed endpoints. The service worker requires HTTPS (or localhost) and does not activate when opening the HTML directly as a file.
+The public site includes a progressive web app manifest and an optional browser install prompt. On supported browsers, use the Install app control when it appears; on iOS, use the browser Share menu and choose Add to Home Screen. A service worker keeps the static website shell available after a successful first visit. It never caches `/api/` responses or audio requests. Offline mode is only the website shell: live audio, live status, schedule and news still require a working internet connection and deployed endpoints. The service worker requires HTTPS (or localhost) and does not activate when opening the HTML directly as a file. A new worker requests activation only after every required shell asset has been precached successfully; if any required asset fails, it deletes only its incomplete versioned cache and leaves the currently active worker in place.
 
 ## Public player behavior
 
