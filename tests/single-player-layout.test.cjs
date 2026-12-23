@@ -56,3 +56,9 @@ test("the website does not poll separate programme or news feeds", () => {
 test("an accessible playback status remains available to listeners", () => {
   assert.match(listenMarkup(), /id="player-message"[^>]*role="status"[^>]*aria-live="polite"/);
 });
+
+test("the unified player has no dormant schedule or news feed client", () => {
+  assert.doesNotMatch(app, /\/api\/public\/(?:schedule|news)/);
+  assert.doesNotMatch(app, /loadPublicCollection|refreshPublicCollections|RF983PublicFeed/);
+  assert.doesNotMatch(app, /publicFeedCache|publicFeedValidation|publicFeedView/);
+});
