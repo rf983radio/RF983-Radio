@@ -121,7 +121,7 @@ require('public-poller.js' in html, "visibility-aware public poller is loaded be
 require("public-poller.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public polling controller")
 require('"./public-poller.js"' in worker, "service worker caches the public polling controller")
 require('window.RF983PublicPoller.create' in app, "public API polling uses the shared lifecycle controller")
-require('statusPoller.start()' in app and 'contentPoller.start()' in app, "status and content pollers start independently")
+require('statusPoller.start()' in app and 'contentPoller' not in app, "only the live-status poller runs; separate programme/news polling is disabled")
 require('pagehide' in app and 'pageshow' in app, "public polling stops and resumes with page lifecycle")
 require('window.addEventListener("pagehide", () =>' in app and '}, { once: true });\n    window.addEventListener("pageshow"' not in app, "pagehide cleanup remains registered across repeated BFCache navigations")
 require('visibilitychange' in (ROOT / "public-poller.js").read_text(encoding="utf-8"), "polling pauses while the page is hidden and refreshes when visible")
