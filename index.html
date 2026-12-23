@@ -16,13 +16,14 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#listen" data-i18n="skip_to_player">Skip to player</a>
   <div class="grain" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="RF983 Radio home">
       <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
       <span class="brand-copy"><strong>RF<span>983</span></strong><small>RADIO</small></span>
     </a>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded="false"><i></i><i></i></button>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" data-i18n-aria="menu_open_aria" aria-controls="primary-navigation" aria-expanded="false"><i></i><i></i></button>
     <nav class="nav" id="primary-navigation" aria-label="Main navigation">
       <a href="#listen" data-i18n="nav_listen">Listen</a><a href="#schedule" data-i18n="nav_schedule">Schedule</a><a href="#news" data-i18n="nav_news">Malayalam news</a><a href="#about" data-i18n="nav_about">About</a><a href="#sound" data-i18n="nav_sound">Our sound</a>
       <a class="nav-cta" href="#listen"><span data-i18n="nav_tune">Tune in</span> <span aria-hidden="true">↗</span></a>
@@ -87,12 +88,12 @@
 
     <section class="programme-section" id="schedule">
       <div class="section-heading"><div><span class="kicker" data-i18n="schedule_kicker">WHAT'S ON RF983</span><h2><span data-i18n="schedule_title_one">Made for every</span><br><em data-i18n="schedule_title_two">part of your day.</em></h2></div><p data-i18n="schedule_intro">Explore the station's published programme times, shown in India Standard Time.</p></div>
-      <div class="public-list" id="programme-list" aria-live="polite"><p class="feed-empty" data-i18n="schedule_empty">The programme schedule is not connected yet.</p></div>
+      <div class="public-list" id="programme-list" aria-live="polite" aria-busy="false"><p class="feed-empty" data-i18n="schedule_empty">The programme schedule is not connected yet.</p></div>
       <p class="feed-footnote" data-i18n="schedule_footnote">Times are displayed in Asia/Kolkata. Only enabled programmes appear here.</p>
     </section>
     <section class="news-section" id="news">
       <div class="section-heading"><div><span class="kicker" data-i18n="news_kicker">NEWS IN മലയാളം</span><h2><span data-i18n="news_title_one">Stay close to</span><br><em data-i18n="news_title_two">what matters.</em></h2></div><p data-i18n="news_intro">Scheduled Malayalam news updates from RF983 Radio.</p></div>
-      <div class="public-list news-list" id="news-list" aria-live="polite"><p class="feed-empty" data-i18n="news_empty">Malayalam news updates are not connected yet.</p></div>
+      <div class="public-list news-list" id="news-list" aria-live="polite" aria-busy="false"><p class="feed-empty" data-i18n="news_empty">Malayalam news updates are not connected yet.</p></div>
       <p class="feed-footnote" data-i18n="news_footnote">This list shows scheduled news metadata, not a live news article or verified news bulletin.</p>
     </section>
 
@@ -109,6 +110,7 @@
   <script src="public-poller.js"></script>
   <script src="public-feed-cache.js"></script>
   <script src="public-feed-validation.js"></script>
+  <script src="public-feed-view.js"></script>
   <script src="intro-player.js"></script>
   <script src="app.js"></script>
 </body>
