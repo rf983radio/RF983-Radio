@@ -155,5 +155,5 @@ test("service worker discards an incomplete new cache and does not skip waiting"
   listeners.install({ waitUntil(promise) { waited = promise; } });
   await assert.rejects(waited, /precache failed/);
   assert.equal(state.skipWaiting, 0);
-  assert.deepEqual(state.deleted, ["rf983-shell-v13"]);
+  assert.deepEqual(state.deleted, ["rf983-shell-v14"]);
 });
