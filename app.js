@@ -88,8 +88,17 @@
   }
 
   const endpointValidation = window.RF983EndpointValidation;
-  const validStreamUrl = value => Boolean(endpointValidation && endpointValidation.isPublicStreamUrl(value));
-  const validApiBaseUrl = value => Boolean(endpointValidation && endpointValidation.isPublicApiBaseUrl(value));
+  const endpointsShareOrigin = (streamValue, apiValue) => {
+    // Allow either endpoint to be configured independently during preparation,
+    // but once both are present they must use the same HTTPS origin.
+    if (!streamValue || !apiValue) return true;
+    return Boolean(endpointValidation &&
+      endpointValidation.endpointsShareOrigin(streamValue, apiValue));
+  };
+  const validStreamUrl = value => Boolean(endpointValidation &&
+    endpointValidation.isPublicStreamUrl(value) && endpointsShareOrigin(value, apiBaseUrl));
+  const validApiBaseUrl = value => Boolean(endpointValidation &&
+    endpointValidation.isPublicApiBaseUrl(value) && endpointsShareOrigin(streamUrl, value));
 
   if (streamUrl && validStreamUrl(streamUrl)) {
     audio.src = streamUrl;

@@ -34,8 +34,18 @@
     return Boolean(parsePublicHttps(value, "api"));
   }
 
+  // The supported production topology is same-origin: Nginx serves the
+  // website, /stream and /api routes from one RF983-controlled HTTPS origin.
+  // Reject split origins rather than silently depending on an unapproved host.
+  function endpointsShareOrigin(streamValue, apiValue) {
+    const stream = parsePublicHttps(streamValue, "stream");
+    const api = parsePublicHttps(apiValue, "api");
+    return Boolean(stream && api && stream.origin === api.origin);
+  }
+
   window.RF983EndpointValidation = Object.freeze({
     isPublicStreamUrl,
-    isPublicApiBaseUrl
+    isPublicApiBaseUrl,
+    endpointsShareOrigin
   });
 })();

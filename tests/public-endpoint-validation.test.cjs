@@ -59,6 +59,21 @@ describe("RF983 public endpoint validation", () => {
     }
   });
 
+  test("requires stream and API to share the RF983-controlled public origin", () => {
+    assert.equal(validate.endpointsShareOrigin(
+      "https://radio.rf983.in/stream", "https://radio.rf983.in"
+    ), true);
+    assert.equal(validate.endpointsShareOrigin(
+      "https://radio.rf983.in/stream", "https://api.rf983.in"
+    ), false);
+    assert.equal(validate.endpointsShareOrigin(
+      "https://radio.rf983.in/stream", "https://radio.rf983.in/api"
+    ), false);
+    assert.equal(validate.endpointsShareOrigin(
+      "http://radio.rf983.in/stream", "https://radio.rf983.in"
+    ), false);
+  });
+
   test("rejects non-string and whitespace-padded configuration", () => {
     for (const value of [null, undefined, 42, {}, " https://radio.rf983.in/stream "]) {
       assert.equal(validate.isPublicStreamUrl(value), false);
