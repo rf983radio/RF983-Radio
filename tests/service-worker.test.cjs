@@ -7,6 +7,7 @@ const vm = require("node:vm");
 function loadWorker(missingAsset) {
   const listeners = {};
   const replies = [];
+  const intercepted = [];
   const cache = {
     async match(url) {
       return missingAsset && url.endsWith(missingAsset) ? undefined : {};
@@ -23,12 +24,12 @@ function loadWorker(missingAsset) {
       skipWaiting() {},
       clients: { claim: async () => {} }
     },
-    caches: { open: async () => cache, keys: async () => [] },
+    caches: { open: async () => cache, keys: async () => [], match: async () => undefined },
     Response: { error() { return { error: true }; } },
     fetch: async () => ({ ok: true, type: "basic", clone() { return this; } })
   };
   vm.runInNewContext(fs.readFileSync("sw.js", "utf8"), context);
-  return { listeners, replies };
+  return { listeners, replies, intercepted };
 }
 
 test("service worker reports a complete shell and cached offline fallback", async () => {
@@ -71,4 +72,60 @@ test("service worker ignores unrelated message types", () => {
     waitUntil() {}
   });
   assert.equal(replied, false);
+});
+
+
+function dispatchFetch(listeners, request) {
+  let responsePromise;
+  listeners.fetch({
+    request,
+    respondWith(value) { responsePromise = value; }
+  });
+  return responsePromise;
+}
+
+test("service worker never intercepts public API requests", () => {
+  const { listeners } = loadWorker();
+  const response = dispatchFetch(listeners, {
+    method: "GET",
+    url: "https://radio.example/api/public/news",
+    destination: "",
+    headers: new Headers()
+  });
+  assert.equal(response, undefined);
+});
+
+test("service worker never intercepts audio, video or byte-range requests", () => {
+  const { listeners } = loadWorker();
+  const cases = [
+    { method: "GET", url: "https://radio.example/stream", destination: "audio", headers: new Headers() },
+    { method: "GET", url: "https://radio.example/clip", destination: "video", headers: new Headers() },
+    { method: "GET", url: "https://radio.example/stream", destination: "", headers: new Headers({ Accept: "audio/mpeg" }) },
+    { method: "GET", url: "https://radio.example/media/file", destination: "", headers: new Headers({ Range: "bytes=0-1023" }) }
+  ];
+  for (const request of cases) {
+    assert.equal(dispatchFetch(listeners, request), undefined);
+  }
+});
+
+test("service worker never intercepts cross-origin or non-GET requests", () => {
+  const { listeners } = loadWorker();
+  const cases = [
+    { method: "GET", url: "https://external.example/app.js", destination: "script", headers: new Headers() },
+    { method: "POST", url: "https://radio.example/submit", destination: "", headers: new Headers() }
+  ];
+  for (const request of cases) {
+    assert.equal(dispatchFetch(listeners, request), undefined);
+  }
+});
+
+test("service worker handles same-origin static assets with network-first fallback", () => {
+  const { listeners } = loadWorker();
+  const response = dispatchFetch(listeners, {
+    method: "GET",
+    url: "https://radio.example/app.js",
+    destination: "script",
+    headers: new Headers()
+  });
+  assert.ok(response instanceof Promise);
 });
