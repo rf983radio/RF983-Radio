@@ -339,9 +339,17 @@
     closeNavigation();
   }));
 
-  // The public experience is one continuous player. Programme/news content
-  // is delivered by the broadcast engine, not rendered as separate website feeds.
-  setStationState("LIVE STATUS NOT CONNECTED");
+  if (apiBaseUrl) {
+    const statusPoller = window.RF983PublicPoller.create({
+      intervalMs: pollMs,
+      task: refreshPublicStatus
+    });
+    statusPoller.start();
+    window.addEventListener("pagehide", () => statusPoller.stop());
+    window.addEventListener("pageshow", () => statusPoller.start());
+  } else {
+    setStationState("LIVE STATUS NOT CONNECTED");
+  }
   // Install support is progressive: browsers without an install prompt keep
   // the control hidden. iOS users can use the browser's Share > Add to Home
   // Screen action.
