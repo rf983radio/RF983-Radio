@@ -140,10 +140,18 @@
         signal: controller.signal
       });
       if (!response.ok) throw new Error("status request failed");
-      const data = await response.json();
-      if (!data || typeof data !== "object" || Array.isArray(data)) {
-        throw new Error("invalid status response");
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
+        throw new Error("status response is not JSON");
       }
+      const payload = await response.json();
+      const statusValidation = window.RF983PublicStatusValidation;
+      if (!statusValidation || typeof statusValidation.validate !== "function") {
+        throw new Error("public status validator is unavailable");
+      }
+      const checked = statusValidation.validate(payload);
+      if (!checked.ok) throw new Error("public status response does not match its contract");
+      const data = checked.data;
 
       const playoutActive = data.status === "playing" && data.stale !== true;
       const listenerVerified = data.listener_verified === true && data.listener_status === "healthy";
