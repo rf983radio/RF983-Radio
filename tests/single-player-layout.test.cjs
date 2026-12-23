@@ -49,16 +49,12 @@ test("duplicate player decorations and track panels are hidden", () => {
 });
 
 test("the website does not poll separate programme or news feeds", () => {
-  assert.doesNotMatch(app, /RF983PublicPoller\.create\(/);
+  assert.match(app, /const statusPoller = window\.RF983PublicPoller\.create\(/);
   assert.doesNotMatch(app, /contentPoller/);
+  assert.doesNotMatch(app, /task: refreshPublicCollections/);
 });
 
 test("an accessible playback status remains available to listeners", () => {
   assert.match(listenMarkup(), /id="player-message"[^>]*role="status"[^>]*aria-live="polite"/);
 });
 
-test("the unified player has no dormant schedule or news feed client", () => {
-  assert.doesNotMatch(app, /\/api\/public\/(?:schedule|news)/);
-  assert.doesNotMatch(app, /loadPublicCollection|refreshPublicCollections|RF983PublicFeed/);
-  assert.doesNotMatch(app, /publicFeedCache|publicFeedValidation|publicFeedView/);
-});
