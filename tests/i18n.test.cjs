@@ -41,7 +41,7 @@ test("every published interface key has English and Malayalam copy",()=>{
 });
 test("extended listener, schedule and news copy is available in Malayalam",()=>{
  const {messages}=require("../i18n.js");
- for(const key of ["schedule_intro","schedule_footnote","news_intro","news_footnote","music_description","community_description","updates_description","back_to_top","player_connecting","status_unavailable","intro_playing","intro_pause","intro_play_aria","intro_pause_aria"]) assert.ok(messages.ml[key], "missing "+key);
+ for(const key of ["schedule_intro","schedule_footnote","news_intro","news_footnote","music_description","community_description","updates_description","back_to_top","player_connecting","status_unavailable"]) assert.ok(messages.ml[key], "missing "+key);
 });
 
 test("every HTML translation and accessible-label key exists in both languages",()=>{

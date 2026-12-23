@@ -31,7 +31,7 @@ require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public e
 endpoint_validation = (ROOT / "public-endpoint-validation.js").read_text(encoding="utf-8")
 worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 require('public-endpoint-validation.js' in html and html.index('src="public-endpoint-validation.js"') < html.index('src="app.js"'), "strict public endpoint validator loads before application code")
-require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v12' in worker, "service worker v11 caches the endpoint validator")
+require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v13' in worker, "service worker v13 caches the endpoint validator")
 require("isPublicStreamUrl" in endpoint_validation and 'url.pathname !== "/stream"' in endpoint_validation, "runtime stream config requires the canonical HTTPS listener mount")
 require("isPublicApiBaseUrl" in endpoint_validation and 'url.pathname !== "/"' in endpoint_validation, "runtime API config is origin-only")
 require("validStreamUrl(streamUrl)" in app and "validApiBaseUrl(apiBaseUrl)" in app and "validHttpUrl" not in app, "player and public API reject invalid endpoint configuration")
@@ -43,7 +43,7 @@ print("RF983 public website contract checks passed.")
 require('id="programme-list"' in html and 'id="news-list"' in html, "programme and Malayalam news display regions exist")
 require('data-i18n="skip_to_player"' in html and 'data-i18n-aria="menu_open_aria"' in html, "skip navigation and translated mobile menu labels are present")
 require('public-feed-view.js' in html and html.index('src="public-feed-view.js"') < html.index('src="app.js"'), "feed view loads before application startup")
-require('"./public-feed-view.js"' in worker and "rf983-shell-v12" in worker, "service worker v11 precaches the feed view")
+require('"./public-feed-view.js"' in worker and "rf983-shell-v13" in worker, "service worker v13 precaches the feed view")
 require('"/api/public/schedule"' in app and '"/api/public/news"' in app, "website uses the public schedule and news APIs")
 require('credentials: "omit"' in app and 'cache: "no-store"' in app, "public content requests omit credentials and cache")
 require('timeZone: TIME_ZONE' in station_time and '"Asia/Kolkata"' in station_time, "programme and news times use the fixed India Standard Time zone")
@@ -110,13 +110,11 @@ required_deployment_assets = {
     "player-controller.js", "media-session.js", "listener-diagnostics.js",
     "offline-readiness.js", "public-poller.js", "public-feed-cache.js",
     "public-feed-validation.js", "public-feed-view.js",
-    "intro-player.js", "i18n.js", "styles.css", "favicon.svg", "app-icon.svg",
-    "manifest.webmanifest", "sw.js", "offline.html", "media",
+    "i18n.js", "styles.css", "favicon.svg", "app-icon.svg",
+    "manifest.webmanifest", "sw.js", "offline.html",
 }
 require(required_deployment_assets.issubset(copy_sources),
         "self-hosted copy command includes every HTML, PWA and runtime asset")
-require("media/rf983-intro.mp3" in deployment_doc and "media" in copy_sources,
-        "self-hosted deployment recursively copies the visitor-controlled intro audio asset")
 
 
 require('public-poller.js' in html, "visibility-aware public poller is loaded before app code")
@@ -145,8 +143,8 @@ require('public-feed-cache.js' in html and html.index('src="public-feed-cache.js
 require('public-feed-validation.js' in html and html.index('src="public-feed-validation.js"') < html.index('src="app.js"'), "public feed contract validator loads before app code")
 require('publicFeedValidation.validate(payload' in app and 'checked.ok' in app, "public feeds are validated before rendering or caching")
 require('contentType.split(";", 1)[0]' in app, "public content feeds require an application/json response")
-require('"./public-feed-validation.js"' in worker and "rf983-shell-v12" in worker, "service worker v11 precaches the public feed validator")
-require('"./public-feed-cache.js"' in worker and 'rf983-shell-v12' in worker, "service worker v11 precaches the feed continuity module")
+require('"./public-feed-validation.js"' in worker and "rf983-shell-v13" in worker, "service worker v13 precaches the public feed validator")
+require('"./public-feed-cache.js"' in worker and 'rf983-shell-v13' in worker, "service worker v13 precaches the feed continuity module")
 require("publicFeedCache.remember(endpoint, checked.items)" in app and "publicFeedCache.read(endpoint)" in app, "validated public feeds are retained for transient outage continuity")
 require('className = "feed-stale"' in feed_view and "feed_stale" in feed_view, "retained feed data is visibly labelled as stale")
 require("new Map()" in feed_cache and "localStorage" not in feed_cache and "indexedDB" not in feed_cache, "feed continuity is bounded to private in-memory browser state")
@@ -155,28 +153,25 @@ require("public-feed-cache.js" in readme and "never written to local storage" in
 require("public-feed-cache.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment copies the public feed cache module")
 
 
-# The station introduction is a separate, user-initiated preview, never live playout.
-intro_player = (ROOT / "intro-player.js").read_text(encoding="utf-8")
-intro_asset = ROOT / "media" / "rf983-intro.mp3"
-require('id="intro-play-button"' in html and 'id="intro-play-label"' in html, "separate station intro play/pause controls are present")
-require('src="intro-player.js"' in html and html.index('src="intro-player.js"') < html.index('src="app.js"'), "intro player loads before application initialization")
-require(intro_asset.is_file() and intro_asset.stat().st_size > 100000, "station introduction MP3 is included as a real website asset")
-require('new Audio("./media/rf983-intro.mp3")' in intro_player, "intro preview uses the local same-origin MP3 asset")
-require('audio.loop = false' in intro_player and "audio.play()" in intro_player and "audio.pause()" in intro_player, "intro preview supports one-time play and pause without looping")
-require('autoplay' not in intro_player.lower() and 'audio.autoplay' not in intro_player, "intro preview never autoplays")
-require('"./intro-player.js"' in worker and 'rf983-shell-v12' in worker, "service worker v11 caches the intro player code")
-require('media/rf983-intro.mp3' in readme and 'does not autoplay or loop' in readme, "README documents the visitor-controlled intro preview")
+require(html.count('id="play-button"') == 1 and 'intro-play-button' not in html,
+        "listener page exposes exactly one Play/Pause control")
+audio_constructors = [
+    path.name for path in ROOT.glob("*.js")
+    if "new Audio(" in path.read_text(encoding="utf-8")
+]
+require(not audio_constructors,
+        "website runtime does not create a second browser audio player")
 
 offline_readiness = (ROOT / "offline-readiness.js").read_text(encoding="utf-8")
 require('offline-readiness.js' in html and html.index('src="offline-readiness.js"') < html.index('src="app.js"'), "offline shell readiness module loads before application initialization")
 require('"RF983_GET_CACHE_STATUS"' in worker and '"RF983_CACHE_STATUS"' in worker, "service worker exposes a read-only local shell-cache status message")
-require('"./offline-readiness.js"' in worker and "rf983-shell-v12" in worker, "service worker v11 precaches the offline readiness module")
+require('"./offline-readiness.js"' in worker and "rf983-shell-v13" in worker, "service worker v13 precaches the offline readiness module")
 require("cachedCount" in worker and "requiredCount" in worker and "offlineFallback" in worker, "service worker reports exact cached shell coverage and offline fallback presence")
 require("MessageChannel" in offline_readiness and "postMessage" in offline_readiness, "offline readiness asks the active worker for local cache evidence")
 require("navigator.onLine" in offline_readiness and "controllerchange" in offline_readiness, "offline readiness refreshes on network and service-worker control changes")
 require("fetch(" not in offline_readiness and "sendBeacon" not in offline_readiness, "offline readiness sends no listener or device telemetry")
 require("live radio" in offline_readiness.lower() and "still need the internet" in offline_readiness.lower(), "offline panel explicitly limits readiness to the website shell")
-require("Offline website readiness check" in readme and "live audio are intentionally not precached" in readme, "README documents offline readiness boundaries")
+require("Offline website readiness check" in readme and "Live audio is intentionally not precached." in readme, "README documents offline readiness boundaries")
 require("offline-readiness.js" in (ROOT / "docs/self-hosted-deployment.md").read_text(encoding="utf-8"), "self-hosted deployment guide includes the offline readiness module")
 print("RF983 offline shell readiness contract checks passed.")
 
@@ -184,7 +179,7 @@ require('id="radio-volume"' in html and 'id="radio-volume-value"' in html and "a
 require('id="language-toggle"' in html and 'src="i18n.js"' in html and "i18n.toggle()" in app, "English and Malayalam interface switch is wired before application startup")
 require("language_switch_to_malayalam" in i18n and "language_switch_to_english" in i18n and "volume_aria" in i18n, "language and volume controls have translated accessible labels")
 require("station-time.js" in html and html.index('src="station-time.js"') < html.index('src="app.js"'), "station-localized time formatter loads before application code")
-require('"./station-time.js"' in worker and "rf983-shell-v12" in worker, "offline shell v11 precaches station-localized time formatter")
+require('"./station-time.js"' in worker and "rf983-shell-v13" in worker, "offline shell v13 precaches station-localized time formatter")
 require('timeZone: TIME_ZONE' in station_time and '"Asia/Kolkata"' in station_time and '"ml-IN"' in station_time, "schedule and status times use station timezone and Malayalam locale")
 require("formatScheduleTime(value, i18n.language)" in app and "formatStatusTime(data.updated_at, i18n.language)" in app, "schedule and live status timestamps follow the selected interface language")
 require('publicFeedCache.read("/api/public/schedule")' in app and 'publicFeedCache.read("/api/public/news")' in app, "language switching re-renders retained schedule and news without network refresh")
@@ -199,7 +194,7 @@ require('public-status-validation.js' in html and
         html.index('src="public-status-validation.js"') < html.index('src="app.js"'),
         "strict live-status validator loads before application code")
 require('"./public-status-validation.js"' in worker and
-        "rf983-shell-v12" in worker,
+        "rf983-shell-v13" in worker,
         "service worker shell v12 precaches the strict live-status validator")
 require("function validate(payload)" in status_validation and
         "listener_verified" in status_validation,
