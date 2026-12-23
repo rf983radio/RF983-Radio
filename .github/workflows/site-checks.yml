@@ -36,6 +36,7 @@ jobs:
           node --check public-feed-cache.js
           node --check public-feed-validation.js
           node --check public-feed-view.js
+          node --check tests/public-feed-view.test.cjs
           node --check tests/public-feed-validation.test.cjs
           node --check tests/public-feed-cache.test.cjs
           node --check sw.js
