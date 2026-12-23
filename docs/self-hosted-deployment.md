@@ -82,6 +82,8 @@ node --check app.js
 node --check config.js
 node --check public-endpoint-validation.js
 node --check public-status-validation.js
+node --check sw.js
+node --check tests/public-status-validation.test.cjs
 node --check player-controller.js
 node --check listener-diagnostics.js
 node --check public-poller.js
