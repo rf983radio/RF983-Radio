@@ -30,7 +30,7 @@ require('streamUrl: ""' in config and 'apiBaseUrl: ""' in config, "real public e
 endpoint_validation = (ROOT / "public-endpoint-validation.js").read_text(encoding="utf-8")
 worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 require('public-endpoint-validation.js' in html and html.index('src="public-endpoint-validation.js"') < html.index('src="app.js"'), "strict public endpoint validator loads before application code")
-require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v10' in worker, "service worker v9 caches the endpoint validator")
+require('"./public-endpoint-validation.js"' in worker and 'rf983-shell-v10' in worker, "service worker v10 caches the endpoint validator")
 require("isPublicStreamUrl" in endpoint_validation and 'url.pathname !== "/stream"' in endpoint_validation, "runtime stream config requires the canonical HTTPS listener mount")
 require("isPublicApiBaseUrl" in endpoint_validation and 'url.pathname !== "/"' in endpoint_validation, "runtime API config is origin-only")
 require("validStreamUrl(streamUrl)" in app and "validApiBaseUrl(apiBaseUrl)" in app and "validHttpUrl" not in app, "player and public API reject invalid endpoint configuration")
