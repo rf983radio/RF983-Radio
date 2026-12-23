@@ -134,3 +134,16 @@ refresh and is visibly labelled if the refresh fails. Malayalam headlines are
 marked with `lang="ml"` for assistive technology. The keyboard skip link,
 translated mobile-menu labels and Escape-to-close behavior improve keyboard
 navigation. These changes do not create a second stream or cache live audio.
+
+
+## Station-localized time and language accessibility
+
+Programme and public status timestamps are formatted in the station's fixed
+`Asia/Kolkata` timezone regardless of the listener device timezone. The time
+format follows the selected interface language (English or Malayalam). The
+language switch and volume control expose translated accessible labels as
+well as translated visible interface text. When a listener changes language,
+already-loaded schedule and news cards are re-rendered from the bounded
+in-memory snapshots; no extra API request is made and stale-data warnings are
+preserved. The formatter is a local dependency-free asset and does not access
+the network or device location.

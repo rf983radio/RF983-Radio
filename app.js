@@ -29,7 +29,16 @@
     volumeValue.value = level + "%";
     volumeValue.textContent = level + "%";
   });
-  languageToggle.addEventListener("click", () => i18n.toggle());
+  languageToggle.addEventListener("click", () => {
+    i18n.toggle();
+    // Reformat retained feed timestamps immediately when the interface language changes.
+    const schedule = publicFeedCache.read("/api/public/schedule");
+    const news = publicFeedCache.read("/api/public/news");
+    if (schedule) renderPublicItems(document.getElementById("programme-list"), schedule.items,
+      "feed_empty_schedule", "schedule", publicFeedStale.schedule);
+    if (news) renderPublicItems(document.getElementById("news-list"), news.items,
+      "feed_empty_news", "news", publicFeedStale.news);
+  });
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -38,6 +47,8 @@
   const pollMs = Number.isFinite(Number(config.statusPollMs))
     ? Math.min(60000, Math.max(5000, Number(config.statusPollMs))) : 15000;
   const publicFeedCache = window.RF983PublicFeedCache.create();
+  const publicFeedStale = { schedule: false, news: false };
+  const stationTimeFormatter = window.RF983StationTime;
   const publicFeedValidation = window.RF983PublicFeedValidation;
   const publicFeedView = window.RF983PublicFeedView.create(document);
 
@@ -106,14 +117,6 @@
     };
   }
 
-  function formatUpdatedAt(value) {
-    if (typeof value !== "string") return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return i18n.t("detail_status_updated") + " " + new Intl.DateTimeFormat(i18n.language === "ml" ? "ml-IN" : "en-IN", {
-      hour: "numeric", minute: "2-digit", timeZoneName: "short"
-    }).format(date) + ".";
-  }
 
   async function refreshPublicStatus(signal) {
     if (!apiBaseUrl) {
@@ -168,8 +171,8 @@
         setLocalizedText(detail, "detail_off_air_sub");
       }
       if (mediaSession) mediaSession.update(title.textContent, audio.paused ? "none" : "playing");
-      const updated = formatUpdatedAt(data.updated_at);
-      if (updated) detail.textContent += " " + updated;
+      const updated = stationTimeFormatter.formatStatusTime(data.updated_at, i18n.language);
+      if (updated) detail.textContent += " " + i18n.t("detail_status_updated") + " " + updated + ".";
     } catch {
       setStationState("LIVE STATUS UNAVAILABLE");
       setLocalizedText(detail, "detail_status_error");
@@ -215,7 +218,8 @@
     playerController.onError();
     play.disabled = false;
     play.querySelector("span").textContent = "▶";
-    play.setAttribute("aria-label", "Play RF983 Radio");
+    play.setAttribute("data-i18n-aria", "player_play_aria");
+    play.setAttribute("aria-label", i18n.t("player_play_aria"));
   });
   window.addEventListener("offline", () => playerController.onOffline());
   window.addEventListener("online", () => playerController.onOnline());
@@ -229,16 +233,12 @@
   }
 
   function stationTime(value) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Time to be confirmed";
-    return new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata", weekday: "short", day: "numeric",
-      month: "short", hour: "numeric", minute: "2-digit", hour12: true
-    }).format(date) + " IST";
+    return stationTimeFormatter.formatScheduleTime(value, i18n.language) || "Time to be confirmed";
   }
 
   // Feed DOM uses safe createElement/textContent in public-feed-view.js.
   function renderPublicItems(target, items, emptyKey, kind, stale = false) {
+    if (kind === "schedule" || kind === "news") publicFeedStale[kind] = Boolean(stale);
     publicFeedView.render(target, items, {
       kind, emptyKey, stale, staleKey: "feed_stale",
       translate: key => i18n.t(key),

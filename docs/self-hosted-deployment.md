@@ -18,7 +18,7 @@ website files to the host's static document root, for example:
 
 ```sh
 sudo install -d -o root -g www-data -m 0755 /var/www/rf983
-sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js public-feed-view.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
+sudo cp -a index.html app.js config.js i18n.js public-endpoint-validation.js player-controller.js media-session.js listener-diagnostics.js offline-readiness.js public-poller.js public-feed-cache.js public-feed-validation.js public-feed-view.js station-time.js intro-player.js styles.css favicon.svg app-icon.svg manifest.webmanifest sw.js offline.html media /var/www/rf983/
 
 The `media/` directory is copied recursively and includes the visitor-controlled
 `media/rf983-intro.mp3` preview asset. The introduction is not part of live
@@ -85,7 +85,7 @@ node --check player-controller.js
 node --check listener-diagnostics.js
 node --check public-poller.js
 node --check public-feed-cache.js
-node --test tests/public-poller.test.cjs tests/public-feed-cache.test.cjs tests/public-endpoint-validation.test.cjs tests/public-feed-view.test.cjs
+node --test tests/public-poller.test.cjs tests/public-feed-cache.test.cjs tests/public-endpoint-validation.test.cjs tests/public-feed-view.test.cjs tests/station-time.test.cjs
 ```
 
 ## Runtime public endpoint validation

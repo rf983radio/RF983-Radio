@@ -27,7 +27,7 @@
     <nav class="nav" id="primary-navigation" aria-label="Main navigation">
       <a href="#listen" data-i18n="nav_listen">Listen</a><a href="#schedule" data-i18n="nav_schedule">Schedule</a><a href="#news" data-i18n="nav_news">Malayalam news</a><a href="#about" data-i18n="nav_about">About</a><a href="#sound" data-i18n="nav_sound">Our sound</a>
       <a class="nav-cta" href="#listen"><span data-i18n="nav_tune">Tune in</span> <span aria-hidden="true">↗</span></a>
-      <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch website language to Malayalam" aria-pressed="false">മലയാളം</button>
+      <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch website language to Malayalam" data-i18n-aria="language_switch_to_malayalam" aria-pressed="false">മലയാളം</button>
       <button id="install-app" class="nav-cta install-cta" type="button" hidden data-i18n="install_app">Install app</button>
     </nav>
   </header>
@@ -54,7 +54,7 @@
       <div class="section-heading"><div><span class="kicker" data-i18n="sound_kicker">THE SOUND OF RF983</span><h2><span data-i18n="listen_title_one">Press play.</span><br><em data-i18n="listen_title_two">Feel connected.</em></h2></div><p data-i18n="listen_intro">Wherever you are, take a little piece of the world with you.</p></div>
       <div class="player-card">
         <div class="player-visual"><div class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><span class="visual-tag" data-i18n="visual_tag">RF983 / LIVE SOUND</span></div>
-        <div class="player-info"><div class="player-top"><span class="on-air" id="on-air-indicator"><i></i> <span id="station-state" data-i18n="station_unknown">STATION STATUS UNKNOWN</span></span><span class="station-id">RF983 · 001</span></div><div class="track-title" id="track-title" data-i18n="track_default">Your next favourite sound.</div><p class="track-detail" id="track-detail" data-i18n="track_waiting">Now-playing information will appear when the public status feed is connected.</p><p id="player-message" role="status" aria-live="polite">The player is waiting for the public stream configuration.</p><div class="player-controls"><button id="play-button" class="play-button" type="button" disabled aria-label="Play stream" data-i18n-aria="play_stream"><span>▶</span></button><div class="control-copy"><strong id="play-label" data-i18n="play_coming">STREAM COMING SOON</strong><small data-i18n="player_one_stream">One station. One continuous stream.</small></div><label class="volume-control" for="radio-volume"><span class="volume-icon" aria-hidden="true">◖))</span><input id="radio-volume" type="range" min="0" max="100" value="80" step="1" aria-label="Stream volume"><output id="radio-volume-value" for="radio-volume">80%</output></label></div><audio id="radio-audio" preload="none"></audio></div>
+        <div class="player-info"><div class="player-top"><span class="on-air" id="on-air-indicator"><i></i> <span id="station-state" data-i18n="station_unknown">STATION STATUS UNKNOWN</span></span><span class="station-id">RF983 · 001</span></div><div class="track-title" id="track-title" data-i18n="track_default">Your next favourite sound.</div><p class="track-detail" id="track-detail" data-i18n="track_waiting">Now-playing information will appear when the public status feed is connected.</p><p id="player-message" role="status" aria-live="polite">The player is waiting for the public stream configuration.</p><div class="player-controls"><button id="play-button" class="play-button" type="button" disabled aria-label="Play stream" data-i18n-aria="play_stream"><span>▶</span></button><div class="control-copy"><strong id="play-label" data-i18n="play_coming">STREAM COMING SOON</strong><small data-i18n="player_one_stream">One station. One continuous stream.</small></div><label class="volume-control" for="radio-volume"><span class="volume-icon" aria-hidden="true">◖))</span><input id="radio-volume" type="range" min="0" max="100" value="80" step="1" aria-label="Stream volume" data-i18n-aria="volume_aria"><output id="radio-volume-value" for="radio-volume">80%</output></label></div><audio id="radio-audio" preload="none"></audio></div>
       </div>
       <p class="player-note" id="player-note" data-i18n="player_note">The player activates when a confirmed public stream URL is configured. Live status is shown only when its public API endpoint is configured.</p>
 
@@ -111,6 +111,7 @@
   <script src="public-feed-cache.js"></script>
   <script src="public-feed-validation.js"></script>
   <script src="public-feed-view.js"></script>
+  <script src="station-time.js"></script>
   <script src="intro-player.js"></script>
   <script src="app.js"></script>
 </body>
