@@ -50,7 +50,7 @@ The public site includes a progressive web app manifest and an optional browser 
 - ON AIR is shown only when local playout is active and the independent listener watchdog confirms fresh decoded audio; otherwise the site explicitly shows STREAM UNVERIFIED.
 - Status polling uses no-store requests, a five-second request timeout and bounded polling interval.
 - Audio buffering, pause, playback and stream errors are announced through an accessible live region.
-- If a listener connection drops after Play, the player retries with capped exponential backoff, waits while the device is offline, and retries promptly when it comes back online.
+- If a listener connection drops after Play, the player retries with capped exponential backoff and bounded ±20% jitter to spread reconnect load after shared outages; it waits while the device is offline and retries promptly when it comes back online.
 - Manual pause cancels pending retries; repeated failures stop automatic retries until the listener presses Play again.
 - The player never creates a second audio element, changes the configured mount, or starts playback without a user action.
 - Where supported, browser lock-screen and headset controls can play, pause and stop RF983 through the same single player. Track metadata is bounded and contains no listener identifiers or private stream credentials; unsupported browsers continue with the normal page controls.
