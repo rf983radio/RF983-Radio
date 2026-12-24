@@ -70,5 +70,24 @@
     return { ok: true, data: payload };
   }
 
-  window.RF983PublicStatusValidation = Object.freeze({ validate });
+  function isFresh(payload, options = {}) {
+    if (!payload || typeof payload !== "object") return false;
+    const now = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+    const statusMaxAgeMs = Number.isFinite(options.statusMaxAgeMs)
+      ? Math.max(0, options.statusMaxAgeMs) : 45000;
+    const listenerMaxAgeMs = Number.isFinite(options.listenerMaxAgeMs)
+      ? Math.max(0, options.listenerMaxAgeMs) : 60000;
+    const futureSkewMs = Number.isFinite(options.futureSkewMs)
+      ? Math.max(0, options.futureSkewMs) : 30000;
+    const statusAt = typeof payload.updated_at === "string" ? Date.parse(payload.updated_at) : NaN;
+    const listenerAt = typeof payload.listener_checked_at === "string"
+      ? Date.parse(payload.listener_checked_at) : NaN;
+    if (!Number.isFinite(statusAt) || !Number.isFinite(listenerAt)) return false;
+    return statusAt <= now + futureSkewMs &&
+      listenerAt <= now + futureSkewMs &&
+      now - statusAt <= statusMaxAgeMs &&
+      now - listenerAt <= listenerMaxAgeMs;
+  }
+
+  window.RF983PublicStatusValidation = Object.freeze({ validate, isFresh });
 })();
