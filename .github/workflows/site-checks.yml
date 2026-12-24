@@ -36,6 +36,7 @@ jobs:
           node --check offline-readiness.js
           node --check public-poller.js
           node --check tests/public-poller.test.cjs
+          node --check tests/public-poller.test.cjs
           node --check public-feed-cache.js
           node --check public-feed-validation.js
           node --check public-feed-view.js
