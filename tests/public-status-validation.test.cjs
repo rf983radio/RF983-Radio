@@ -130,6 +130,36 @@ describe("RF983 public live-status contract", () => {
     }
   });
 
+  test("requires fresh playout and independent listener timestamps for ON AIR", () => {
+    const value = healthyStatus();
+    const nowMs = Date.parse("2026-12-24T10:00:00Z");
+    value.updated_at = "2026-12-24T09:59:30Z";
+    value.listener_checked_at = "2026-12-24T09:59:20Z";
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), true);
+
+    value.updated_at = "2026-12-24T09:59:14Z";
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), false,
+      "status older than 45 seconds must fail closed");
+
+    value.updated_at = "2026-12-24T09:59:30Z";
+    value.listener_checked_at = "2026-12-24T09:58:59Z";
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), false,
+      "listener probe older than 60 seconds must fail closed");
+  });
+
+  test("rejects missing, malformed and excessively future-dated freshness evidence", () => {
+    const nowMs = Date.parse("2026-12-24T10:00:00Z");
+    const value = healthyStatus();
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), false,
+      "null timestamps cannot verify ON AIR");
+    value.updated_at = "2026-12-24T10:00:31Z";
+    value.listener_checked_at = "2026-12-24T10:00:00Z";
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), false);
+    value.updated_at = "2026-12-24T10:00:00Z";
+    value.listener_checked_at = "not-a-timestamp";
+    assert.equal(window.RF983PublicStatusValidation.isFresh(value, { nowMs }), false);
+  });
+
   test("rejects blank status values", () => {
     const value = healthyStatus();
     value.status = "   ";
