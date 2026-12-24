@@ -47,6 +47,7 @@ jobs:
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
           node --check tests/listener-browser-compatibility.test.cjs
+          node --check tests/release-asset-integrity.test.cjs
       - name: Test single-stream browser compatibility contracts
         run: node --test tests/listener-browser-compatibility.test.cjs
       - name: Test bilingual interface translations
@@ -71,5 +72,7 @@ jobs:
         run: node --test tests/public-feed-view.test.cjs
       - name: Test public feed contract validation
         run: node --test tests/public-feed-validation.test.cjs
+      - name: Test release asset and CI inventory integrity
+        run: node --test tests/release-asset-integrity.test.cjs
       - name: Check public website contract
         run: python tests/check_site.py
