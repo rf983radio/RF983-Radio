@@ -27,6 +27,7 @@ jobs:
           node --check i18n.js
           node --check tests/i18n.test.cjs
           node --check public-endpoint-validation.js
+          node --check tests/public-endpoint-validation.test.cjs
           node --check public-status-validation.js
           node --check tests/public-status-validation.test.cjs
           node --check player-controller.js
