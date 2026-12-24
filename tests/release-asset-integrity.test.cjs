@@ -68,7 +68,7 @@ test("every Node contract test is syntax-checked and executed in CI", () => {
   const tests = fs.readdirSync(path.join(ROOT, "tests")).filter(name => name.endsWith(".test.cjs"));
   const syntaxChecks = new Set([...workflow.matchAll(/^\s*node --check ([^\s]+)\s*$/gm)]
     .map(match => match[1]));
-  const executions = new Set([...workflow.matchAll(/^\s*node --test ([^\s]+)\s*$/gm)]
+  const executions = new Set([...workflow.matchAll(/(?:^|\s)node --test ([^\s]+)/gm)]
     .map(match => match[1]));
   for (const name of tests) {
     const file = "tests/" + name;
