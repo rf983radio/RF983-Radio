@@ -36,7 +36,7 @@
         retryTimer = null;
       }
     }
-    function scheduleRetry(delayOverride) {
+    function scheduleRetry(delayOverride, messageOverride) {
       if (!wantsPlayback || retryTimer !== null) return;
       if (!isOnline()) {
         emit("offline", "Your device is offline. RF983 will try again when the connection returns.");
@@ -62,7 +62,7 @@
         delay = Math.max(250, Math.min(maxDelayMs, delayOverride));
       }
       retryCount += 1;
-      emit("reconnecting", "Connection interrupted. Reconnecting (" + retryCount + "/" + maxRetries + ")…");
+      emit("reconnecting", messageOverride || ("Connection interrupted. Reconnecting (" + retryCount + "/" + maxRetries + ")…"));
       retryTimer = setTimer(function retry() {
         retryTimer = null;
         return connect(true);
@@ -97,7 +97,7 @@
             emit("blocked", "Your browser needs another play-button press before audio can resume.");
             return false;
           }
-          scheduleRetry();
+          scheduleRetry(undefined, "Playback failed. RF983 is trying to reconnect…");
           return false;
         } finally {
           if (connectPromise === attempt) connectPromise = null;
@@ -162,7 +162,7 @@
       scheduleRetry();
     }
     function onError() {
-      if (wantsPlayback) scheduleRetry();
+      if (wantsPlayback) scheduleRetry(undefined, "Playback failed. RF983 is trying to reconnect…");
     }
     function onOffline() {
       if (!wantsPlayback) return;

@@ -60,7 +60,7 @@
     onAir.classList.toggle("is-offline", !online);
   }
 
-  const playerMessageKeys = {"Your device is offline. RF983 will try again when the connection returns.":"state_offline_message","Automatic reconnection paused after repeated attempts. Press play to try again.":"state_retry_exhausted_message","Your browser needs another play-button press before audio can resume.":"state_blocked_message","Connecting to the RF983 public audio stream…":"state_connecting_message","Playback paused. Press play whenever you're ready.":"state_paused_message","Connected to the RF983 public audio stream.":"state_connected_message","The stream is buffering. We'll reconnect if data does not return.":"state_buffering_message","The stream has stalled. Preparing to reconnect…":"state_stalled_message","Network restored. Reconnecting to RF983…":"state_restored_message"};
+  const playerMessageKeys = {"Your device is offline. RF983 will try again when the connection returns.":"state_offline_message","Automatic reconnection paused after repeated attempts. Press play to try again.":"state_retry_exhausted_message","Your browser needs another play-button press before audio can resume.":"state_blocked_message","Playback failed. RF983 is trying to reconnect…":"state_playback_error_message","Connecting to the RF983 public audio stream…":"state_connecting_message","Playback paused. Press play whenever you're ready.":"state_paused_message","Connected to the RF983 public audio stream.":"state_connected_message","The stream is buffering. We'll reconnect if data does not return.":"state_buffering_message","The stream has stalled. Preparing to reconnect…":"state_stalled_message","Network restored. Reconnecting to RF983…":"state_restored_message"};
   let mediaSession = null;
   const playerController = window.RF983Player.create({
     audio,
@@ -228,7 +228,7 @@
     play.querySelector("span").textContent = "▶";
     play.setAttribute("data-i18n-aria", "player_play_aria");
     play.setAttribute("aria-label", i18n.t("player_play_aria"));
-    if (streamUrl) {
+    if (streamUrl && !playerController.wantsPlayback) {
       setLocalizedText(playLabel, "player_paused");
       setLocalizedText(message, "message_pause");
     }
