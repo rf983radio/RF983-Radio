@@ -141,6 +141,15 @@ test("successful playback clears retries and resets the retry counter", async ()
   assert.equal(h.states.at(-1), "connected");
 });
 
+test("playback errors are announced while a bounded reconnect is scheduled", async () => {
+  const h = harness();
+  await h.controller.play();
+  h.controller.onError();
+  assert.equal(h.states.at(-1), "reconnecting");
+  assert.equal(h.messages.at(-1), "Playback failed. RF983 is trying to reconnect…");
+  assert.equal(h.timers.size, 1);
+});
+
 test("waiting schedules a delayed recovery rather than opening another player", async () => {
   const h = harness({ stalledAfterMs: 7000, maxDelayMs: 10000 });
   await h.controller.play();
