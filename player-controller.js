@@ -16,6 +16,9 @@
     const maxDelayMs = Math.max(baseDelayMs, Number(options.maxDelayMs) || 30000);
     const maxRetries = Math.max(1, Math.min(12, Number(options.maxRetries) || 6));
     const stalledAfterMs = Math.max(1000, Number(options.stalledAfterMs) || 15000);
+    const retryJitterRatio = Number.isFinite(Number(options.retryJitterRatio))
+      ? Math.min(0.5, Math.max(0, Number(options.retryJitterRatio))) : 0.2;
+    const random = typeof options.random === "function" ? options.random : Math.random;
     let wantsPlayback = false;
     let retryCount = 0;
     let retryTimer = null;
@@ -43,9 +46,21 @@
         emit("unavailable", "Automatic reconnection paused after repeated attempts. Press play to try again.");
         return;
       }
-      const delay = delayOverride === undefined
-        ? Math.min(maxDelayMs, baseDelayMs * (2 ** retryCount))
-        : Math.max(250, Math.min(maxDelayMs, delayOverride));
+      let delay;
+      if (delayOverride === undefined) {
+        const exponential = Math.min(maxDelayMs, baseDelayMs * (2 ** retryCount));
+        // Jitter spreads reconnects from many listeners after a shared outage.
+        // Keep the multiplier bounded and clamp the final delay to station limits.
+        let sample = 0.5;
+        try {
+          const candidate = Number(random());
+          if (Number.isFinite(candidate)) sample = Math.min(1, Math.max(0, candidate));
+        } catch (_) { /* use the neutral midpoint if the random source fails */ }
+        const multiplier = 1 + ((sample * 2) - 1) * retryJitterRatio;
+        delay = Math.max(250, Math.min(maxDelayMs, Math.round(exponential * multiplier)));
+      } else {
+        delay = Math.max(250, Math.min(maxDelayMs, delayOverride));
+      }
       retryCount += 1;
       emit("reconnecting", "Connection interrupted. Reconnecting (" + retryCount + "/" + maxRetries + ")…");
       retryTimer = setTimer(function retry() {
