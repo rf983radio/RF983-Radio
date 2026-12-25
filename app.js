@@ -162,6 +162,9 @@
       const checked = statusValidation.validate(payload);
       if (!checked.ok) throw new Error("public status response does not match its contract");
       const data = checked.data;
+      if (typeof statusValidation.isFresh !== "function" || !statusValidation.isFresh(data)) {
+        throw new Error("public status or independent listener evidence is stale");
+      }
 
       const playoutActive = data.status === "playing" && data.stale !== true;
       const listenerVerified = data.listener_verified === true && data.listener_status === "healthy";
