@@ -71,6 +71,7 @@ require('heading.lang = "ml"' in feed_view, "Malayalam headlines declare their l
 require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compatible UTC offset")
 
 require('playerController.onError()' in app and 'playerController.onStalled()' in app, "player routes stream failures into the recovery controller")
+require("state_playback_error_message" in app and "playerController.wantsPlayback" in app, "playback errors remain visible instead of being overwritten by the media pause event")
 require('addEventListener("offline"' in app and 'addEventListener("online"' in app, "player responds to network connectivity changes")
 require('player-controller.js' in html, "tested reconnection controller is loaded by the public page")
 
