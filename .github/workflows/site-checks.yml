@@ -27,6 +27,7 @@ jobs:
           node --check i18n.js
           node --check tests/i18n.test.cjs
           node --check public-endpoint-validation.js
+          node --check tests/public-endpoint-validation.test.cjs
           node --check public-status-validation.js
           node --check tests/public-status-validation.test.cjs
           node --check player-controller.js
@@ -34,6 +35,8 @@ jobs:
           node --check listener-diagnostics.js
           node --check offline-readiness.js
           node --check public-poller.js
+          node --check tests/public-poller.test.cjs
+          node --check tests/public-poller.test.cjs
           node --check public-feed-cache.js
           node --check public-feed-validation.js
           node --check public-feed-view.js
@@ -47,6 +50,7 @@ jobs:
           node --check tests/media-session.test.cjs
           node --check tests/service-worker.test.cjs
           node --check tests/listener-browser-compatibility.test.cjs
+          node --check tests/release-asset-integrity.test.cjs
       - name: Test single-stream browser compatibility contracts
         run: node --test tests/listener-browser-compatibility.test.cjs
       - name: Test bilingual interface translations
@@ -71,5 +75,7 @@ jobs:
         run: node --test tests/public-feed-view.test.cjs
       - name: Test public feed contract validation
         run: node --test tests/public-feed-validation.test.cjs
+      - name: Test release asset and CI inventory integrity
+        run: node --test tests/release-asset-integrity.test.cjs
       - name: Check public website contract
         run: python tests/check_site.py

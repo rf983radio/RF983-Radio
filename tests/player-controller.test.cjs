@@ -25,7 +25,9 @@ function harness(options = {}) {
     baseDelayMs: options.baseDelayMs || 1000,
     maxDelayMs: options.maxDelayMs || 4000,
     maxRetries: options.maxRetries || 3,
-    stalledAfterMs: options.stalledAfterMs || 5000
+    stalledAfterMs: options.stalledAfterMs || 5000,
+    random: options.random || (() => 0.5),
+    retryJitterRatio: options.retryJitterRatio
   });
   return {
     audio, controller, timers, states, messages,
@@ -54,6 +56,38 @@ test("retries with capped exponential backoff and then pauses automatic retries"
   h.audio.playImpl = async () => { h.audio.paused = false; };
   await h.controller.play();
   assert.equal(h.controller.retryExhausted, false);
+});
+
+
+test("reconnect jitter spreads retry timing within the configured bounds", async () => {
+  const early = harness({ baseDelayMs: 1000, maxDelayMs: 3000, random: () => 0 });
+  early.audio.playImpl = async () => { throw new Error("network failure"); };
+  await early.controller.play();
+  assert.equal(await early.runNext(), 800);
+
+  const late = harness({ baseDelayMs: 1000, maxDelayMs: 3000, random: () => 1 });
+  late.audio.playImpl = async () => { throw new Error("network failure"); };
+  await late.controller.play();
+  assert.equal(await late.runNext(), 1200);
+});
+
+test("jitter never exceeds the configured maximum reconnect delay", async () => {
+  const h = harness({ baseDelayMs: 1000, maxDelayMs: 1100, random: () => 1 });
+  h.audio.playImpl = async () => { throw new Error("network failure"); };
+  await h.controller.play();
+  assert.equal(await h.runNext(), 1100);
+});
+
+test("invalid random samples fall back to neutral timing and jitter can be disabled", async () => {
+  const invalid = harness({ baseDelayMs: 1000, random: () => Number.NaN });
+  invalid.audio.playImpl = async () => { throw new Error("network failure"); };
+  await invalid.controller.play();
+  assert.equal(await invalid.runNext(), 1000);
+
+  const disabled = harness({ baseDelayMs: 1000, random: () => 0, retryJitterRatio: 0 });
+  disabled.audio.playImpl = async () => { throw new Error("network failure"); };
+  await disabled.controller.play();
+  assert.equal(await disabled.runNext(), 1000);
 });
 
 test("manual pause cancels a pending retry and suppresses future reconnects", async () => {
