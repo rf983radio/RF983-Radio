@@ -203,12 +203,13 @@
     }
   }
 
-  play.addEventListener("click", async () => {
+  play.addEventListener("click", () => {
     if (!streamUrl || !validStreamUrl(streamUrl)) return;
-    if (audio.paused || playerController.retryExhausted) {
-      play.disabled = true;
-      await playerController.play();
-      play.disabled = false;
+    // The browser's audio.play() promise may remain pending while a live
+    // stream connects. Keep the sole control enabled so the listener can
+    // cancel that pending intent immediately, even before "playing" fires.
+    if (!playerController.wantsPlayback || playerController.retryExhausted) {
+      void playerController.play();
     } else {
       playerController.pause();
     }
