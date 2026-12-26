@@ -72,6 +72,9 @@ require('replace("Z", "+00:00")' in app, "API timestamps use a Python 3.10-compa
 
 require('playerController.onError()' in app and 'playerController.onStalled()' in app, "player routes stream failures into the recovery controller")
 require("state_playback_error_message" in app and "playerController.wantsPlayback" in app, "playback errors remain visible instead of being overwritten by the media pause event")
+require('if (!playerController.wantsPlayback || playerController.retryExhausted)' in app and
+        'await playerController.play()' not in app,
+        "single Play/Pause control remains usable while the browser is still connecting to the live stream")
 require('addEventListener("offline"' in app and 'addEventListener("online"' in app, "player responds to network connectivity changes")
 require('player-controller.js' in html, "tested reconnection controller is loaded by the public page")
 
