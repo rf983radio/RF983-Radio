@@ -159,6 +159,34 @@ test("waiting schedules a delayed recovery rather than opening another player", 
   assert.equal(h.audio.playCalls, 1);
 });
 
+test("a timed retry replaces an unresolved initial live-stream play promise", async () => {
+  const h = harness({ stalledAfterMs: 7000, maxDelayMs: 10000 });
+  let resolveFirst;
+  h.audio.playImpl = () => {
+    if (h.audio.playCalls === 1) {
+      return new Promise(resolve => { resolveFirst = resolve; });
+    }
+    h.audio.paused = false;
+    return Promise.resolve();
+  };
+
+  const firstAttempt = h.controller.play();
+  h.controller.onWaiting();
+  assert.equal(h.timers.size, 1);
+  assert.equal(await h.runNext(), 7000);
+  assert.equal(h.audio.playCalls, 2, "retry starts a fresh browser play operation");
+  assert.equal(h.audio.loads, 1, "retry resets the stalled media element");
+
+  const pausesBeforeObsoleteCompletion = h.audio.pauses;
+  resolveFirst();
+  assert.equal(await firstAttempt, false);
+  assert.equal(h.audio.pauses, pausesBeforeObsoleteCompletion,
+    "late completion from the obsolete attempt must not pause the replacement stream");
+  assert.equal(h.controller.wantsPlayback, true);
+  assert.equal(h.audio.paused, false);
+  assert.equal(h.timers.size, 0);
+});
+
 test("a late play promise cannot restart audio after the visitor pauses", async () => {
   const h = harness();
   let resolvePlay;

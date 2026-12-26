@@ -70,13 +70,24 @@
     }
     function connect(reload) {
       if (!wantsPlayback) return Promise.resolve(false);
-      if (connectPromise) return connectPromise;
+      let resetPendingAttempt = false;
+      if (connectPromise) {
+        if (!reload) return connectPromise;
+        // A live-stream play() promise can remain pending while the media
+        // element waits for data. A timed recovery must replace that attempt
+        // instead of returning the same unresolved promise.
+        intentVersion += 1;
+        audio.pause();
+        if (typeof audio.load === "function") audio.load();
+        connectPromise = null;
+        resetPendingAttempt = true;
+      }
       if (!isOnline()) {
         emit("offline", "Your device is offline. RF983 will try again when the connection returns.");
         return Promise.resolve(false);
       }
       const attemptVersion = intentVersion;
-      if (reload && typeof audio.load === "function") audio.load();
+      if (reload && !resetPendingAttempt && typeof audio.load === "function") audio.load();
 
       const attempt = (async function () {
         try {
@@ -84,7 +95,9 @@
           // A play promise can settle after the visitor has pressed Pause.
           // Never let an obsolete asynchronous attempt restart playback.
           if (!wantsPlayback || attemptVersion !== intentVersion) {
-            audio.pause();
+            // Pause was already applied synchronously. Do not let an obsolete
+            // attempt pause a newer retry that now owns the shared audio element.
+            if (!wantsPlayback) audio.pause();
             return false;
           }
           return true;
